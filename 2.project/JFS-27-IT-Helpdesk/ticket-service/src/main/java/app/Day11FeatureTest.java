@@ -29,7 +29,7 @@ public class Day11FeatureTest {
         service.reopenTicket(201L);
 
         System.out.println("Ticket 201 status: "
-                + service.getTicketById(201L).getStatus());
+                + service.requireTicket(201L).getStatus());
 
         System.out.println("\n===== FR8: AGENT METRICS =====");
 

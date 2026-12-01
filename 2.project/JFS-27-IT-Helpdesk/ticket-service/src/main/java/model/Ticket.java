@@ -2,6 +2,8 @@
 package model;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.Objects;
 
 public class Ticket extends BaseEntity {
 
@@ -39,8 +41,9 @@ public class Ticket extends BaseEntity {
     }
 
     public Long getTicketId() {
-        return ticketId;
+        return Objects.requireNonNull(ticketId, "Ticket ID is required.");
     }
+
 
     public void setTicketId(Long ticketId) {
         this.ticketId = ticketId;
@@ -48,8 +51,9 @@ public class Ticket extends BaseEntity {
     }
 
     public String getTitle() {
-        return title;
+        return Objects.requireNonNull(title, "Title is required.");
     }
+
 
     public void setTitle(String title) {
         this.title = title;
@@ -57,7 +61,7 @@ public class Ticket extends BaseEntity {
     }
 
     public String getDescription() {
-        return description;
+        return Optional.ofNullable(description).orElse("");
     }
 
     public void setDescription(String description) {
@@ -66,7 +70,7 @@ public class Ticket extends BaseEntity {
     }
 
     public String getCategory() {
-        return category;
+        return Objects.requireNonNull(category, "Category is required.");
     }
 
     public void setCategory(String category) {
@@ -75,7 +79,7 @@ public class Ticket extends BaseEntity {
     }
 
     public String getPriority() {
-        return priority;
+        return Objects.requireNonNull(priority, "Priority is required.");
     }
 
     public void setPriority(String priority) {
@@ -84,8 +88,9 @@ public class Ticket extends BaseEntity {
     }
 
     public String getStatus() {
-        return status;
+        return Objects.requireNonNull(status, "Status is required.");
     }
+
 
     public void setStatus(String status) {
         this.status = status;
@@ -93,7 +98,7 @@ public class Ticket extends BaseEntity {
     }
 
     public String getCreatedBy() {
-        return createdBy;
+        return Objects.requireNonNull(createdBy, "Creator is required.");
     }
 
     public void setCreatedBy(String createdBy) {
@@ -102,7 +107,7 @@ public class Ticket extends BaseEntity {
     }
 
     public String getAssignedTo() {
-        return assignedTo;
+        return Optional.ofNullable(assignedTo).orElse("");
     }
 
     public void setAssignedTo(String assignedTo) {
@@ -111,7 +116,7 @@ public class Ticket extends BaseEntity {
     }
 
     public String getNotes() {
-        return notes;
+        return Optional.ofNullable(notes).orElse("");
     }
 
     public void setNotes(String notes) {
@@ -120,13 +125,18 @@ public class Ticket extends BaseEntity {
     }
 
     // FR7: Closure timestamp getter.
-    public LocalDateTime getClosedAt() {
-        return closedAt;
+    public Optional<LocalDateTime> getClosedAt() {
+        return Optional.ofNullable(closedAt);
     }
 
     // FR7: Closure timestamp setter.
     public void setClosedAt(LocalDateTime closedAt) {
         this.closedAt = closedAt;
+        updateTimestamp();
+    }
+
+    public void clearClosedAt() {
+        this.closedAt = null;
         updateTimestamp();
     }
 

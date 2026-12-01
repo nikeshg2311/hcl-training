@@ -37,7 +37,7 @@ public class TicketServiceApp {
 
         // Search for an existing ticket
         System.out.println("\n===== SEARCH TICKET =====");
-        System.out.println(service.getTicketById(101L));
+        System.out.println(service.requireTicket(101L));
 
         // Update ticket status
         System.out.println("\n===== UPDATE STATUS =====");
@@ -49,12 +49,12 @@ public class TicketServiceApp {
         }
 
         System.out.println("\n===== UPDATED TICKET =====");
-        System.out.println(service.getTicketById(101L));
+        System.out.println(service.requireTicket(101L));
 
         // Test a missing ticket
         System.out.println("\n===== TEST MISSING TICKET =====");
         try {
-            service.getTicketById(999L);
+            service.requireTicket(999L);
         } catch (TicketNotFoundException e) {
             System.out.println("Handled correctly: " + e.getMessage());
         }
@@ -105,7 +105,7 @@ public class TicketServiceApp {
                 "Assigned to hardware team for investigation."
         );
 
-        Ticket updatedTicket = service.getTicketById(101L);
+        Ticket updatedTicket = service.requireTicket(101L);
 
         System.out.println("Updated ticket: " + updatedTicket);
         System.out.println("Updated notes: " + updatedTicket.getNotes());
@@ -131,7 +131,7 @@ public class TicketServiceApp {
 
         System.out.println(
                 "Ticket after reassignment: "
-                        + service.getTicketById(101L)
+                        + service.requireTicket(101L)
         );
 
         // FR6: Test Knowledge Base article linking
@@ -177,7 +177,7 @@ public class TicketServiceApp {
         System.out.println("\n===== VERIFY DELETION =====");
 
         try {
-            service.getTicketById(102L);
+            service.requireTicket(102L);
         } catch (TicketNotFoundException e) {
             System.out.println("Handled correctly: " + e.getMessage());
         }

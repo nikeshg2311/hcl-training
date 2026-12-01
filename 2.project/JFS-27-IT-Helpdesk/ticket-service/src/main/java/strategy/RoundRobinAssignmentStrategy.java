@@ -1,4 +1,3 @@
-
 package strategy;
 
 import model.Ticket;
@@ -16,6 +15,17 @@ public class RoundRobinAssignmentStrategy implements AssignmentStrategy {
                     "Agent list cannot be empty."
             );
         }
+
+        // DAY 15: Change 1 - Validate individual agent names
+        if (agents.stream().anyMatch(
+                agent -> agent == null || agent.isBlank())) {
+
+            throw new IllegalArgumentException(
+                    "Agent names cannot be null or empty.");
+        }
+
+        // DAY 15: Change 2 - Prevent invalid index
+        currentIndex = currentIndex % agents.size();
 
         String assignedAgent = agents.get(currentIndex);
 

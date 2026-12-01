@@ -1,4 +1,3 @@
-
 package strategy;
 
 import model.Ticket;
@@ -28,6 +27,15 @@ public class CategoryAssignmentStrategy implements AssignmentStrategy {
                     "Agent list cannot be empty."
             );
         }
+
+        // DAY 15: New validation - START
+        if (agents.stream().anyMatch(
+                agent -> agent == null || agent.isBlank())) {
+
+            throw new IllegalArgumentException(
+                    "Agent names cannot be null or empty.");
+        }
+        // DAY 15: New validation - END
 
         String agent = categoryAgentMap.get(ticket.getCategory());
 

@@ -100,7 +100,7 @@ public class JFS27Menu {
     
 private static void assignTicket() {
     long id = readLong("Ticket ID: ");
-    Ticket ticket = service.getTicketById(id);
+    Ticket ticket = service.requireTicket(id);
 
     System.out.println("1. Round-robin assignment");
     System.out.println("2. Category-based assignment");
@@ -137,7 +137,7 @@ private static void assignTicket() {
         int action = readInt("Choose action: ");
 
         if (action == 1) {
-            System.out.println(service.getTicketById(id));
+            System.out.println(service.requireTicket(id));
         } else if (action == 2) {
             String status = readText(
                     "Status (OPEN/IN_PROGRESS/RESOLVED/CLOSED): ")

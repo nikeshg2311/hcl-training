@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.Optional;
 
 public class TicketService {
 
@@ -37,9 +38,7 @@ public class TicketService {
             throw new IllegalArgumentException("Ticket cannot be null.");
         }
 
-        if (ticket.getTicketId() == null) {
-            throw new IllegalArgumentException("Ticket ID cannot be null.");
-        }
+        ticket.getTicketId();
 
         if (tickets.containsKey(ticket.getTicketId())) {
             throw new IllegalArgumentException("Ticket ID already exists.");
@@ -57,32 +56,40 @@ public class TicketService {
     }
 
     // Find a ticket by ID
-    public Ticket getTicketById(Long ticketId) {
-        Ticket ticket = tickets.get(ticketId);
-
-        if (ticket == null) {
-            throw new TicketNotFoundException(ticketId);
-        }
-
-        return ticket;
+    // Find a ticket using Optional
+    public Optional<Ticket> findTicketById(Long ticketId) {
+        return Optional.ofNullable(tickets.get(ticketId));
     }
+
+    // Retrieve a mandatory ticket or throw a custom exception
+    public Ticket requireTicket(Long ticketId) {
+        return findTicketById(ticketId)
+                .orElseThrow(() ->
+                        new TicketNotFoundException(ticketId));
+    }
+
 
     // Update status
     public boolean updateTicketStatus(Long ticketId, String newStatus) {
-        Ticket ticket = getTicketById(ticketId);
-        ticket.setStatus(newStatus);
 
-        // Keep closure time consistent when status changes.
-        if ("CLOSED".equalsIgnoreCase(newStatus)) {
-            ticket.setClosedAt(LocalDateTime.now());
-        } else if (ticket.getClosedAt() != null) {
-            ticket.setClosedAt(null);
-        }
+    Ticket ticket = requireTicket(ticketId);
 
-        System.out.println("Ticket " + ticketId
-                + " status updated to " + newStatus);
+    ticket.setStatus(newStatus);
 
-        return true;
+    // Keep closure time consistent when status changes
+    if ("CLOSED".equalsIgnoreCase(newStatus)) {
+
+        ticket.setClosedAt(LocalDateTime.now());
+
+    } else if (ticket.getClosedAt().isPresent()) {
+
+        ticket.clearClosedAt();
+    }
+
+    System.out.println("Ticket " + ticketId
+            + " status updated to " + newStatus);
+
+    return true;
     }
 
     // FR3: Update status, priority, and notes
@@ -92,7 +99,7 @@ public class TicketService {
                                     String newNotes) {
         updateTicketStatus(ticketId, newStatus);
 
-        Ticket ticket = getTicketById(ticketId);
+        Ticket ticket = requireTicket(ticketId);
         ticket.setPriority(newPriority);
         ticket.setNotes(newNotes);
 
@@ -101,7 +108,7 @@ public class TicketService {
 
     // Delete ticket and associated in-memory data
     public boolean deleteTicket(Long ticketId) {
-        Ticket ticket = getTicketById(ticketId);
+        Ticket ticket = requireTicket(ticketId);
 
         pendingTickets.remove(ticket);
         tickets.remove(ticketId);
@@ -133,7 +140,7 @@ public class TicketService {
 
     // Add a ticket to the pending queue
     public void enqueueTicket(Long ticketId) {
-        Ticket ticket = getTicketById(ticketId);
+        Ticket ticket = requireTicket(ticketId);
 
         if (pendingTickets.contains(ticket)) {
             System.out.println("Ticket " + ticketId
@@ -146,17 +153,21 @@ public class TicketService {
     }
 
     // Process the oldest pending ticket
-    public Ticket processNextPendingTicket() {
-        Ticket ticket = pendingTickets.poll();
+    public Optional<Ticket> processNextPendingTicket() {
 
-        if (ticket == null) {
-            System.out.println("No pending tickets to process.");
-            return null;
-        }
+    Optional<Ticket> ticket =
+            Optional.ofNullable(pendingTickets.poll());
 
-        System.out.println("Processing pending ticket: "
-                + ticket.getTicketId());
-        return ticket;
+    ticket.ifPresentOrElse(
+            pendingTicket -> System.out.println(
+                    "Processing pending ticket: "
+                            + pendingTicket.getTicketId()),
+
+            () -> System.out.println(
+                    "No pending tickets to process.")
+    );
+
+    return ticket;
     }
 
     // FR4: Set an SLA deadline
@@ -166,7 +177,7 @@ public class TicketService {
                     "SLA target hours must be greater than zero.");
         }
 
-        getTicketById(ticketId);
+        requireTicket(ticketId);
 
         LocalDateTime deadline = LocalDateTime.now().plusHours(targetHours);
         slaDeadlines.put(ticketId, deadline);
@@ -177,7 +188,7 @@ public class TicketService {
 
     // FR4: Check SLA breach
     public boolean isSlaBreached(Long ticketId) {
-        getTicketById(ticketId);
+        requireTicket(ticketId);
 
         LocalDateTime deadline = slaDeadlines.get(ticketId);
 
@@ -191,7 +202,7 @@ public class TicketService {
 
     // FR4: Get remaining SLA hours
     public long getSlaHoursRemaining(Long ticketId) {
-        getTicketById(ticketId);
+        requireTicket(ticketId);
 
         LocalDateTime deadline = slaDeadlines.get(ticketId);
 
@@ -210,7 +221,7 @@ public class TicketService {
                     "Agent name cannot be empty.");
         }
 
-        Ticket ticket = getTicketById(ticketId);
+        Ticket ticket = requireTicket(ticketId);
         ticket.setAssignedTo(newAgent);
 
         System.out.println("Ticket " + ticketId
@@ -224,7 +235,7 @@ public class TicketService {
                     "Knowledge Base article ID or URL cannot be empty.");
         }
 
-        getTicketById(ticketId);
+        requireTicket(ticketId);
 
         Set<String> articles = ticketKbArticles.computeIfAbsent(
                 ticketId, id -> new LinkedHashSet<>());
@@ -240,7 +251,7 @@ public class TicketService {
 
     // FR6: View linked articles
     public Set<String> getLinkedKbArticles(Long ticketId) {
-        getTicketById(ticketId);
+        requireTicket(ticketId);
 
         return new LinkedHashSet<>(
                 ticketKbArticles.getOrDefault(
@@ -290,7 +301,7 @@ public class TicketService {
     // FR7: Close a ticket and record its closure time
     // =========================================================
     public void closeTicket(Long ticketId) {
-        Ticket ticket = getTicketById(ticketId);
+        Ticket ticket = requireTicket(ticketId);
 
         if ("CLOSED".equalsIgnoreCase(ticket.getStatus())) {
             throw new IllegalStateException("Ticket is already closed.");
@@ -304,31 +315,31 @@ public class TicketService {
 
     // FR7: Reopen a ticket within 72 hours of closure
     public void reopenTicket(Long ticketId) {
-        Ticket ticket = getTicketById(ticketId);
 
-        if (!"CLOSED".equalsIgnoreCase(ticket.getStatus())) {
-            throw new IllegalStateException(
-                    "Only closed tickets can be reopened.");
-        }
+    Ticket ticket = requireTicket(ticketId);
 
-        LocalDateTime closedAt = ticket.getClosedAt();
+    if (!"CLOSED".equalsIgnoreCase(ticket.getStatus())) {
+        throw new IllegalStateException(
+                "Only closed tickets can be reopened.");
+    }
 
-        if (closedAt == null) {
-            throw new IllegalStateException(
-                    "Ticket closure time is not available.");
-        }
+    LocalDateTime closedAt = ticket.getClosedAt()
+            .orElseThrow(() -> new IllegalStateException(
+                    "Ticket closure time is not available."));
 
-        LocalDateTime deadline = closedAt.plusDays(3);
+    LocalDateTime deadline = closedAt.plusDays(3);
 
-        if (LocalDateTime.now().isAfter(deadline)) {
-            throw new IllegalStateException(
-                    "The three-day reopening window has expired.");
-        }
+    if (LocalDateTime.now().isAfter(deadline)) {
+        throw new IllegalStateException(
+                "The three-day reopening window has expired.");
+    }
 
-        ticket.setStatus("OPEN");
-        ticket.setClosedAt(null);
+    ticket.setStatus("OPEN");
 
-        System.out.println("Ticket " + ticketId + " reopened successfully.");
+    ticket.clearClosedAt();
+
+    System.out.println("Ticket " + ticketId
+            + " reopened successfully.");
     }
 
     // =========================================================
@@ -395,8 +406,7 @@ public class TicketService {
 
     return tickets.values().stream()
             .collect(Collectors.groupingBy(
-                    ticket -> ticket.getAssignedTo() == null
-                            || ticket.getAssignedTo().isBlank()
+                    ticket -> ticket.getAssignedTo().isBlank()
                             ? "UNASSIGNED"
                             : ticket.getAssignedTo(),
                     Collectors.counting()

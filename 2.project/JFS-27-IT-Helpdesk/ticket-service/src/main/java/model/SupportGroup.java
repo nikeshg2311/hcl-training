@@ -1,6 +1,9 @@
 
 package model;
 
+import java.util.Objects;
+import java.util.Optional;
+
 public class SupportGroup extends BaseEntity {
 
     private Long groupId;
@@ -27,7 +30,7 @@ public class SupportGroup extends BaseEntity {
     }
 
     public Long getGroupId() {
-        return groupId;
+        return Objects.requireNonNull(groupId, "Group ID is required.");
     }
 
     public void setGroupId(Long groupId) {
@@ -36,7 +39,7 @@ public class SupportGroup extends BaseEntity {
     }
 
     public String getGroupName() {
-        return groupName;
+       return Objects.requireNonNull(groupName, "Group name is required.");
     }
 
     public void setGroupName(String groupName) {
@@ -45,7 +48,7 @@ public class SupportGroup extends BaseEntity {
     }
 
     public String getDescription() {
-        return description;
+       return Optional.ofNullable(description).orElse("");
     }
 
     public void setDescription(String description) {
@@ -54,8 +57,9 @@ public class SupportGroup extends BaseEntity {
     }
 
     public String getCategory() {
-        return category;
+        return Objects.requireNonNull(category, "Category is required.");
     }
+
 
     public void setCategory(String category) {
         this.category = category;
@@ -63,7 +67,7 @@ public class SupportGroup extends BaseEntity {
     }
 
     public String getTeamLead() {
-        return teamLead;
+       return Optional.ofNullable(teamLead).orElse("");
     }
 
     public void setTeamLead(String teamLead) {

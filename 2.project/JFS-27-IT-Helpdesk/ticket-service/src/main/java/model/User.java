@@ -1,6 +1,9 @@
 
 package model;
 
+import java.util.Objects;
+import java.util.Optional;
+
 public class User extends BaseEntity {
 
     private Long userId;
@@ -26,7 +29,7 @@ public class User extends BaseEntity {
     }
 
     public Long getUserId() {
-        return userId;
+        return Objects.requireNonNull(userId, "User ID is required.");
     }
 
     public void setUserId(Long userId) {
@@ -35,7 +38,7 @@ public class User extends BaseEntity {
     }
 
     public String getName() {
-        return name;
+       return Objects.requireNonNull(name, "Name is required.");
     }
 
     public void setName(String name) {
@@ -44,7 +47,7 @@ public class User extends BaseEntity {
     }
 
     public String getEmail() {
-        return email;
+       return Objects.requireNonNull(email, "Email is required.");
     }
 
     public void setEmail(String email) {
@@ -53,7 +56,7 @@ public class User extends BaseEntity {
     }
 
     public String getRole() {
-        return role;
+       return Objects.requireNonNull(role, "Role is required.");
     }
 
     public void setRole(String role) {
@@ -62,7 +65,7 @@ public class User extends BaseEntity {
     }
 
     public String getSupportGroup() {
-        return supportGroup;
+       return Optional.ofNullable(supportGroup).orElse("");
     }
 
     public void setSupportGroup(String supportGroup) {
