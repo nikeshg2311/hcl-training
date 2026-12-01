@@ -46,7 +46,8 @@ public class JFS27Menu {
             System.out.println("8. View Agent Metrics");
             System.out.println("9. View All Tickets");
             System.out.println("10. Load CSV Seed Data");
-            System.out.println("11. Exit");
+            System.out.println("11. View Helpdesk Analytics");
+            System.out.println("12. Exit");
 
             try {
                 choice = readInt("Enter your choice: ");
@@ -62,18 +63,19 @@ public class JFS27Menu {
                     case 8: viewAgentMetrics(); break;
                     case 9: viewAllTickets(); break;
                     case 10: loadCsvData(); break;
-                    case 11:
+                    case 11: service.printHelpdeskReport(); break;
+                    case 12:
                         System.out.println("Exiting JFS-27 Helpdesk...");
                         break;
                     default:
-                        System.out.println("Invalid choice. Choose 1–11.");
-                }
+                        System.out.println("Invalid choice. Choose 1-12.");
+                    }
             } catch (IllegalArgumentException |
                      IllegalStateException |
                      TicketNotFoundException e) {
                 System.out.println("Operation failed: " + e.getMessage());
             }
-        } while (choice != 11);
+        } while (choice != 12);
 
         scanner.close();
     }

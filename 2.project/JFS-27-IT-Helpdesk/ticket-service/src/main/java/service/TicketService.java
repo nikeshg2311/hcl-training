@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class TicketService {
 
@@ -334,33 +335,33 @@ public class TicketService {
     // FR8: Count resolved or closed tickets for an agent
     // =========================================================
     public long getResolvedTicketCount(String agentName) {
-        validateAgentName(agentName);
+    validateAgentName(agentName);
 
-        return tickets.values().stream()
-                .filter(ticket -> agentName.equalsIgnoreCase(
-                        ticket.getAssignedTo()))
-                .filter(ticket ->
-                        "RESOLVED".equalsIgnoreCase(ticket.getStatus())
-                        || "CLOSED".equalsIgnoreCase(ticket.getStatus()))
-                .count();
+    return tickets.values().stream()
+            .filter(ticket -> agentName.equalsIgnoreCase(
+                    ticket.getAssignedTo()))
+            .filter(ticket ->
+                    "RESOLVED".equalsIgnoreCase(ticket.getStatus())
+                    || "CLOSED".equalsIgnoreCase(ticket.getStatus()))
+            .collect(Collectors.counting());
     }
 
     // FR8: Count assigned tickets whose SLA deadlines have passed
     public long getSlaBreachCount(String agentName) {
-        validateAgentName(agentName);
+    validateAgentName(agentName);
 
-        LocalDateTime now = LocalDateTime.now();
+    LocalDateTime now = LocalDateTime.now();
 
-        return tickets.values().stream()
-                .filter(ticket -> agentName.equalsIgnoreCase(
-                        ticket.getAssignedTo()))
-                .filter(ticket -> {
-                    LocalDateTime deadline =
-                            slaDeadlines.get(ticket.getTicketId());
+    return tickets.values().stream()
+            .filter(ticket -> agentName.equalsIgnoreCase(
+                    ticket.getAssignedTo()))
+            .filter(ticket -> {
+                LocalDateTime deadline =
+                        slaDeadlines.get(ticket.getTicketId());
 
-                    return deadline != null && now.isAfter(deadline);
-                })
-                .count();
+                return deadline != null && now.isAfter(deadline);
+            })
+            .collect(Collectors.counting());
     }
 
     // FR8: Print a simple agent performance report
@@ -374,6 +375,73 @@ public class TicketService {
         System.out.println("SLA breaches: "
                 + getSlaBreachCount(agentName));
     }
+    public Map<String, Long> getTicketsByStatus() {
+
+    return tickets.values().stream()
+            .collect(Collectors.groupingBy(
+                    Ticket::getStatus,
+                    Collectors.counting()
+            ));
+    }
+    public Map<String, Long> getTicketsByPriority() {
+
+    return tickets.values().stream()
+            .collect(Collectors.groupingBy(
+                    Ticket::getPriority,
+                    Collectors.counting()
+            ));
+    }
+    public Map<String, Long> getTicketsByAgent() {
+
+    return tickets.values().stream()
+            .collect(Collectors.groupingBy(
+                    ticket -> ticket.getAssignedTo() == null
+                            || ticket.getAssignedTo().isBlank()
+                            ? "UNASSIGNED"
+                            : ticket.getAssignedTo(),
+                    Collectors.counting()
+            ));
+    }
+    public Map<Boolean, Long> getSlaBreachReport() {
+
+    LocalDateTime now = LocalDateTime.now();
+
+    return tickets.values().stream()
+            .filter(ticket ->
+                    slaDeadlines.containsKey(ticket.getTicketId()))
+            .collect(Collectors.partitioningBy(
+                    ticket -> now.isAfter(
+                            slaDeadlines.get(ticket.getTicketId())),
+                    Collectors.counting()
+            ));
+    }
+    public void printHelpdeskReport() {
+
+    System.out.println("\n===== IT HELPDESK ANALYTICS =====");
+
+    System.out.println("\n--- Tickets by Status ---");
+
+    getTicketsByStatus().forEach((status, count) ->
+            System.out.println(status + ": " + count));
+
+    System.out.println("\n--- Tickets by Priority ---");
+
+    getTicketsByPriority().forEach((priority, count) ->
+            System.out.println(priority + ": " + count));
+
+    System.out.println("\n--- Tickets by Agent ---");
+
+    getTicketsByAgent().forEach((agent, count) ->
+            System.out.println(agent + ": " + count));
+
+    System.out.println("\n--- SLA Breach Report ---");
+
+    Map<Boolean, Long> slaReport = getSlaBreachReport();
+
+    System.out.println("Breached: " + slaReport.get(true));
+    System.out.println("Not Breached: " + slaReport.get(false));
+    }
+
 
     private void validateAgentName(String agentName) {
         if (agentName == null || agentName.isBlank()) {
