@@ -22,3 +22,6 @@ out/
 # OS files
 Thumbs.db
 .DS_Store
+
+# Assignment 3 - Independent Git repository
+/assignments/assignment-3/
