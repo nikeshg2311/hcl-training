@@ -2,6 +2,8 @@
 package service;
 
 import model.Ticket;
+import model.TicketStatus;
+import model.AgentMetrics;
 import exception.TicketNotFoundException;
 
 import java.time.Duration;
@@ -23,6 +25,8 @@ public class TicketService {
     private final Map<Long, Ticket> tickets = new LinkedHashMap<>();
     private final Set<String> supportGroups = new LinkedHashSet<>();
     private final Queue<Ticket> pendingTickets = new ArrayDeque<>();
+    private final NotificationService notificationService =
+        new NotificationService();
 
     // FR4: SLA deadlines
     private final Map<Long, LocalDateTime> slaDeadlines =
@@ -74,10 +78,23 @@ public class TicketService {
 
     Ticket ticket = requireTicket(ticketId);
 
-    ticket.setStatus(newStatus);
+    TicketStatus status = TicketStatus.fromString(newStatus);
 
-    // Keep closure time consistent when status changes
-    if ("CLOSED".equalsIgnoreCase(newStatus)) {
+    applyTicketStatus(ticket, status);
+
+    System.out.println("Ticket " + ticketId
+            + " status updated to " + status);
+
+    System.out.println(
+            notificationService.generateStatusNotification(ticket));
+
+    return true;
+}
+private void applyTicketStatus(Ticket ticket, TicketStatus status) {
+
+    ticket.setStatusType(status);
+
+    if (status == TicketStatus.CLOSED) {
 
         ticket.setClosedAt(LocalDateTime.now());
 
@@ -85,26 +102,35 @@ public class TicketService {
 
         ticket.clearClosedAt();
     }
+}
 
-    System.out.println("Ticket " + ticketId
-            + " status updated to " + newStatus);
 
-    return true;
-    }
+
 
     // FR3: Update status, priority, and notes
     public void updateTicketDetails(Long ticketId,
-                                    String newStatus,
-                                    String newPriority,
-                                    String newNotes) {
-        updateTicketStatus(ticketId, newStatus);
+                                String newStatus,
+                                String newPriority,
+                                String newNotes) {
 
-        Ticket ticket = requireTicket(ticketId);
-        ticket.setPriority(newPriority);
-        ticket.setNotes(newNotes);
+    Ticket ticket = requireTicket(ticketId);
 
-        System.out.println("Ticket " + ticketId + " updated successfully.");
-    }
+    TicketStatus status = TicketStatus.fromString(newStatus);
+
+    applyTicketStatus(ticket, status);
+
+    ticket.setPriority(newPriority);
+    ticket.setNotes(newNotes);
+
+    System.out.println("Ticket " + ticketId
+            + " status updated to " + status);
+
+    System.out.println("Ticket " + ticketId
+            + " details updated successfully.");
+
+    System.out.println(
+            notificationService.generateStatusNotification(ticket));
+}
 
     // Delete ticket and associated in-memory data
     public boolean deleteTicket(Long ticketId) {
@@ -281,44 +307,48 @@ public class TicketService {
     }
 
     private int getPriorityRank(String priority) {
-        if (priority == null) {
-            return 0;
-        }
 
-        switch (priority.toUpperCase()) {
-            case "HIGH":
-                return 3;
-            case "MEDIUM":
-                return 2;
-            case "LOW":
-                return 1;
-            default:
-                return 0;
-        }
+    if (priority == null) {
+        return 0;
     }
+
+    return switch (priority.toUpperCase()) {
+        case "HIGH" -> 3;
+        case "MEDIUM" -> 2;
+        case "LOW" -> 1;
+        default -> 0;
+    };
+}
 
     // =========================================================
     // FR7: Close a ticket and record its closure time
     // =========================================================
     public void closeTicket(Long ticketId) {
-        Ticket ticket = requireTicket(ticketId);
 
-        if ("CLOSED".equalsIgnoreCase(ticket.getStatus())) {
-            throw new IllegalStateException("Ticket is already closed.");
-        }
+    Ticket ticket = requireTicket(ticketId);
 
-        ticket.setStatus("CLOSED");
-        ticket.setClosedAt(LocalDateTime.now());
+    if (ticket.getStatusType() == TicketStatus.CLOSED) {
 
-        System.out.println("Ticket " + ticketId + " closed successfully.");
+        throw new IllegalStateException(
+                "Ticket is already closed.");
     }
+
+    ticket.setStatusType(TicketStatus.CLOSED);
+
+    ticket.setClosedAt(LocalDateTime.now());
+
+    System.out.println("Ticket " + ticketId
+            + " closed successfully.");
+    System.out.println(
+        notificationService.generateStatusNotification(ticket));
+}
 
     // FR7: Reopen a ticket within 72 hours of closure
     public void reopenTicket(Long ticketId) {
 
     Ticket ticket = requireTicket(ticketId);
 
-    if (!"CLOSED".equalsIgnoreCase(ticket.getStatus())) {
+    if (ticket.getStatusType() != TicketStatus.CLOSED) {
         throw new IllegalStateException(
                 "Only closed tickets can be reopened.");
     }
@@ -334,28 +364,30 @@ public class TicketService {
                 "The three-day reopening window has expired.");
     }
 
-    ticket.setStatus("OPEN");
+    ticket.setStatusType(TicketStatus.OPEN);
 
     ticket.clearClosedAt();
 
     System.out.println("Ticket " + ticketId
             + " reopened successfully.");
+    System.out.println(
+        notificationService.generateStatusNotification(ticket));
     }
 
     // =========================================================
     // FR8: Count resolved or closed tickets for an agent
     // =========================================================
     public long getResolvedTicketCount(String agentName) {
+
     validateAgentName(agentName);
 
     return tickets.values().stream()
             .filter(ticket -> agentName.equalsIgnoreCase(
                     ticket.getAssignedTo()))
             .filter(ticket ->
-                    "RESOLVED".equalsIgnoreCase(ticket.getStatus())
-                    || "CLOSED".equalsIgnoreCase(ticket.getStatus()))
+                    ticket.getStatusType().isCompleted())
             .collect(Collectors.counting());
-    }
+}
 
     // FR8: Count assigned tickets whose SLA deadlines have passed
     public long getSlaBreachCount(String agentName) {
@@ -374,18 +406,33 @@ public class TicketService {
             })
             .collect(Collectors.counting());
     }
+    public AgentMetrics getAgentMetrics(String agentName) {
+
+    validateAgentName(agentName);
+
+    return new AgentMetrics(
+            agentName,
+            getResolvedTicketCount(agentName),
+            getSlaBreachCount(agentName)
+    );
+}
 
     // FR8: Print a simple agent performance report
     public void printAgentMetrics(String agentName) {
-        validateAgentName(agentName);
 
-        System.out.println("===== Agent Performance =====");
-        System.out.println("Agent: " + agentName);
-        System.out.println("Resolved tickets: "
-                + getResolvedTicketCount(agentName));
-        System.out.println("SLA breaches: "
-                + getSlaBreachCount(agentName));
-    }
+    AgentMetrics metrics = getAgentMetrics(agentName);
+
+    System.out.println("===== Agent Performance =====");
+
+    System.out.println("Agent: "
+            + metrics.agentName());
+
+    System.out.println("Resolved tickets: "
+            + metrics.resolvedTickets());
+
+    System.out.println("SLA breaches: "
+            + metrics.slaBreaches());
+}
     public Map<String, Long> getTicketsByStatus() {
 
     return tickets.values().stream()

@@ -13,26 +13,14 @@ public class AgentAvailabilityService {
 
         System.out.println("Checking availability of " + agent);
 
-        long delay;
+        long delay = switch (agent) {
+    case "Agent1" -> 1000L;
+    case "Agent2" -> 2000L;
+    case "Agent3" -> 1500L;
 
-        switch (agent) {
-
-            case "Agent1":
-                delay = 1000;
-                break;
-
-            case "Agent2":
-                delay = 2000;
-                break;
-
-            case "Agent3":
-                delay = 1500;
-                break;
-
-            default:
-                throw new IllegalArgumentException(
-                        "Unknown agent: " + agent);
-        }
+    default -> throw new IllegalArgumentException(
+            "Unknown agent: " + agent);
+};
 
         try {
 

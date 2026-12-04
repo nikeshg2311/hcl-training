@@ -12,7 +12,7 @@ public class Ticket extends BaseEntity {
     private String description;
     private String category;
     private String priority;
-    private String status;
+    private TicketStatus status;
     private String createdBy;
     private String assignedTo;
     private String notes;
@@ -35,7 +35,7 @@ public class Ticket extends BaseEntity {
         this.description = description;
         this.category = category;
         this.priority = priority;
-        this.status = status;
+        this.status = TicketStatus.fromString(status);
         this.createdBy = createdBy;
         this.assignedTo = assignedTo;
     }
@@ -88,14 +88,26 @@ public class Ticket extends BaseEntity {
     }
 
     public String getStatus() {
-        return Objects.requireNonNull(status, "Status is required.");
-    }
+    return Objects.requireNonNull(
+            status, "Status is required.").name();
+}
+
+public TicketStatus getStatusType() {
+    return Objects.requireNonNull(
+            status, "Status is required.");
+}
 
 
     public void setStatus(String status) {
-        this.status = status;
-        updateTimestamp();
-    }
+    this.status = TicketStatus.fromString(status);
+    updateTimestamp();
+}
+
+public void setStatusType(TicketStatus status) {
+    this.status = Objects.requireNonNull(
+            status, "Status is required.");
+    updateTimestamp();
+}
 
     public String getCreatedBy() {
         return Objects.requireNonNull(createdBy, "Creator is required.");
