@@ -1,0 +1,129 @@
+﻿* c67b3e4 (HEAD -> main, origin/main) docs: demonstrate remote collaboration
+* ce1cfc2 docs: add merge conflict documentation and workflow evidence
+*   da21289 merge: resolve application title conflict
+|\
+| * 4c96656 (origin/feature/title-update-b, feature/title-update-b) feat: update title to student information system
+* |   5b043d2 merge: integrate title update A
+|\ \
+| |/
+|/|
+| * 1ba206f (origin/feature/title-update-a, feature/title-update-a) feat: update title to student management system
+|/
+*   cbce4bd merge: integrate student search feature
+|\
+| * 95124d2 (origin/feature/student-search, feature/student-search) feat: add student search by ID
+|/
+* f9fdcee initial commit: student record application
+
+===== DETAILED COMMIT HISTORY =====
+
+commit c67b3e4855df6c4ef91dc21baa8d83d577e493ce
+Author:     nikeshg2311 <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 16:25:24 2026 +0530
+Commit:     GitHub <noreply@github.com>
+CommitDate: Thu Dec 3 16:25:24 2026 +0530
+
+    docs: demonstrate remote collaboration
+
+    Added a section on remote collaboration demonstration.
+
+ README.md | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+commit ce1cfc2bef4ee0e4e6a0f418bfa355f104c9911d
+Author:     Nikesh <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 16:17:17 2026 +0530
+Commit:     Nikesh <nikeshg2304@gmail.com>
+CommitDate: Thu Dec 3 16:17:17 2026 +0530
+
+    docs: add merge conflict documentation and workflow evidence
+
+ MERGE-CONFLICT.md                           |  80 ++++++++++++++++++++++++++++
+ README.md                                   |  75 +++++++++++++++++++++-----
+ evidence/02-student-record-output.png       | Bin 0 -> 27828 bytes
+ evidence/03-feature-branch-creation.png     | Bin 0 -> 12345 bytes
+ evidence/03-initial-commit.png              | Bin 0 -> 38799 bytes
+ evidence/04-student-search-output.png       | Bin 0 -> 34451 bytes
+ evidence/05-feature-commit.png              | Bin 0 -> 22631 bytes
+ evidence/07-conflicting-branches.png        | Bin 0 -> 59831 bytes
+ evidence/07-feature-branch-merge.png        | Bin 0 -> 38254 bytes
+ evidence/08-merge-conflict-terminal.png     | Bin 0 -> 57553 bytes
+ evidence/09-merge-conflict-editor.png       | Bin 0 -> 29647 bytes
+ evidence/11-conflict-resolved-editor.png    | Bin 0 -> 17603 bytes
+ evidence/11-resolved-application-output.png | Bin 0 -> 52977 bytes
+ evidence/13-conflict-resolution-commit.png  | Bin 0 -> 54545 bytes
+ 14 files changed, 143 insertions(+), 12 deletions(-)
+
+commit da21289e2acd14fb11889de25d3a178996fc83e7
+Merge: 5b043d2 4c96656
+Author:     Nikesh <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 16:10:05 2026 +0530
+Commit:     Nikesh <nikeshg2304@gmail.com>
+CommitDate: Thu Dec 3 16:10:05 2026 +0530
+
+    merge: resolve application title conflict
+
+commit 5b043d2aef30b112fda4d46b707395110a60d5ca
+Merge: cbce4bd 1ba206f
+Author:     Nikesh <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 16:02:58 2026 +0530
+Commit:     Nikesh <nikeshg2304@gmail.com>
+CommitDate: Thu Dec 3 16:02:58 2026 +0530
+
+    merge: integrate title update A
+
+commit 4c9665617b2f14a2d87dd4ea579aed1af570d3ce
+Author:     Nikesh <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 16:02:39 2026 +0530
+Commit:     Nikesh <nikeshg2304@gmail.com>
+CommitDate: Thu Dec 3 16:02:39 2026 +0530
+
+    feat: update title to student information system
+
+ StudentRecordApp.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 1ba206fde5a352f030eb4092c2b0c90bcbaaf822
+Author:     Nikesh <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 16:01:56 2026 +0530
+Commit:     Nikesh <nikeshg2304@gmail.com>
+CommitDate: Thu Dec 3 16:01:56 2026 +0530
+
+    feat: update title to student management system
+
+ StudentRecordApp.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit cbce4bd53a8a275dbf9865cacc16981b83b8613b
+Merge: f9fdcee 95124d2
+Author:     Nikesh <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 15:59:25 2026 +0530
+Commit:     Nikesh <nikeshg2304@gmail.com>
+CommitDate: Thu Dec 3 15:59:25 2026 +0530
+
+    merge: integrate student search feature
+
+commit 95124d2c46a1cc0693bc549e9c32c0b064dc248a
+Author:     Nikesh <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 15:54:32 2026 +0530
+Commit:     Nikesh <nikeshg2304@gmail.com>
+CommitDate: Thu Dec 3 15:54:32 2026 +0530
+
+    feat: add student search by ID
+
+ StudentRecordApp.java | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+
+commit f9fdcee4ffce6acdd7eb9a4227b55d738dacbbde
+Author:     Nikesh <nikeshg2304@gmail.com>
+AuthorDate: Thu Dec 3 15:45:42 2026 +0530
+Commit:     Nikesh <nikeshg2304@gmail.com>
+CommitDate: Thu Dec 3 15:45:42 2026 +0530
+
+    initial commit: student record application
+
+ .gitignore            | 33 +++++++++++++++++++++++++++++++++
+ README.md             | 41 +++++++++++++++++++++++++++++++++++++++++
+ Student.java          | 31 +++++++++++++++++++++++++++++++
+ StudentRecordApp.java | 31 +++++++++++++++++++++++++++++++
+ 4 files changed, 136 insertions(+)
