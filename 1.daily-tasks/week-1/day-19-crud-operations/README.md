@@ -305,6 +305,11 @@ cause duplicate primary key errors.
 - [Employee Fresh Execution](evidence/08-employee-fresh-execution.png)
 - [Project Fresh Execution](evidence/09-jfs27-fresh-execution.png)
 
+
+### Git Submission
+
+- [Git Commit and Push](evidence/10-git-commit-and-push.png)
+
 ## 10. Challenges and Resolutions
 
 ### MySQL Command Not Recognized
@@ -368,4 +373,4 @@ associated ticket.
 - [x] Employee fresh execution test passed
 - [x] Project fresh execution test passed
 - [x] README documentation completed
-- [ ] Git commit and push completed
+- [x] Git commit and push completed
