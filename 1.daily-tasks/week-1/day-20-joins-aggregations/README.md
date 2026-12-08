@@ -1,0 +1,286 @@
+# Day 20 – Joins and Aggregations
+
+## Training Overview
+
+- Week: 4
+- Sprint: 2
+- Module: 5
+- Topic: Joins and Aggregations
+- Database: MySQL 8.0
+- Tools: MySQL Workbench, VS Code, PowerShell and Git
+
+## 1. Objective
+
+Understand relational database joins and aggregate functions by developing e-commerce reporting queries and business reports for the JFS-27 IT Helpdesk project.
+
+## 2. Concepts Covered
+
+- INNER JOIN
+- LEFT JOIN
+- RIGHT JOIN
+- FULL OUTER JOIN emulation using UNION
+- SELF JOIN
+- GROUP BY
+- HAVING
+- COUNT and COUNT DISTINCT
+- SUM, AVG, MIN and MAX
+- WHERE vs HAVING
+- COUNT(*) vs COUNT(column)
+- UNION vs UNION ALL
+- Conditional aggregation using CASE
+- Table aliases
+- Handling NULL values
+- Preventing incorrect aggregation caused by JOIN row multiplication
+
+## 3. Folder Structure
+
+```text
+day-20-joins-aggregations/
+├── README.md
+├── daily-hands-on/
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── joins.sql
+├── project/
+│   └── project-reports.sql
+└── evidence/
+```
+
+## 4. Daily Hands-on Task
+
+An e-commerce sample database named `hcl_day20_ecommerce_db` was created to practise joins and aggregations.
+
+### Database Tables
+
+| Table | Records |
+|---|---:|
+| customers | 10 |
+| categories | 5 |
+| suppliers | 6 |
+| products | 12 |
+| orders | 15 |
+| order_items | 25 |
+| employees | 8 |
+| Total | 81 |
+
+### Reporting Queries
+
+| Query | Description | Rows returned |
+|---|---|---:|
+| Q1 | Customers with their orders | 15 |
+| Q2 | Customers without orders | 2 |
+| Q3 | Total orders per customer | 10 |
+| Q4 | Revenue per category | 5 |
+| Q5 | Categories with average order value above 3000 | 3 |
+| Q6 | Total quantity sold per product | 12 |
+| Q7 | Products never ordered | 1 |
+| Q8 | Employee-manager pairs using SELF JOIN | 7 |
+| Q9 | All suppliers and their products using RIGHT JOIN | 12 |
+| Q10 | FULL OUTER JOIN emulation using UNION | 13 |
+
+### Key Business Findings
+
+- Total customers: 10
+- Customers without orders: 2
+- Total orders: 15
+- Completed orders: 13
+- Completed order items: 23
+- Total quantity sold: 36
+- Total completed-order revenue: INR 138,000
+- Products without suppliers: 1
+- Suppliers without products: 1
+
+### Category Revenue
+
+| Category | Revenue (INR) |
+|---|---:|
+| Electronics | 102,500 |
+| Home Appliances | 14,100 |
+| Clothing | 10,200 |
+| Books | 6,000 |
+| Sports | 5,200 |
+| Total | 138,000 |
+
+Revenue calculations exclude pending and cancelled orders.
+
+## 5. Project Task – JFS-27 IT Helpdesk
+
+The existing `jfs27_it_helpdesk` database developed on Day 19 was reused to implement five business reports.
+
+The database contains 12 tables and 402 seeded sample records.
+
+### Business Reports
+
+| Report | Description | Rows returned |
+|---|---|---:|
+| R1 | Ticket distribution by support group | 20 |
+| R2 | Agent performance report | 20 |
+| R3 | SLA compliance report | 20 |
+| R4 | Customer satisfaction report | 14 |
+| R5 | High-priority unresolved ticket report | 10 |
+
+### Business Insights
+
+Based on the sample dataset:
+
+- Total tickets: 40
+- Support groups: 20
+- Support agents: 20
+- Closed tickets: 20
+- Open tickets: 10
+- In-progress tickets: 10
+- Urgent unresolved tickets: 10
+- HIGH priority unresolved tickets: 5
+- CRITICAL priority unresolved tickets: 5
+
+These reports support workload monitoring, agent performance analysis, SLA monitoring, customer satisfaction analysis and ticket prioritization.
+
+## 6. JOIN Accuracy and Validation
+
+### E-commerce Validation
+
+Four additional validation queries were implemented.
+
+| Validation | Verified result |
+|---|---|
+| Original order count | 15 |
+| Rows after joining order items | 25 |
+| Unique orders using COUNT DISTINCT | 15 |
+| Original completed-order revenue | 138,000 |
+| Revenue after category joins | 138,000 |
+| Revenue validation | PASS |
+| FULL OUTER JOIN rows | 13 |
+| Unique products | 12 |
+| Unique suppliers | 6 |
+
+### JFS-27 Validation
+
+Five additional validation queries were implemented to check:
+
+- Support group ticket counts
+- Agent assignment counts
+- SLA JOIN row multiplication
+- Customer satisfaction records
+- Urgent ticket report accuracy
+
+The urgent ticket validation returned 10 original tickets and 10 reported tickets with PASS status.
+
+### Preventing Incorrect Counts
+
+Joining a parent table with a child table can produce multiple rows for the same parent record.
+
+For example, one ticket can have multiple SLA events. Counting ticket IDs directly after joining can inflate the ticket count.
+
+COUNT(DISTINCT ticket_id) is used when counting unique tickets.
+
+Conditional aggregation and appropriate grouping are used to calculate accurate business metrics.
+
+## 7. Fresh Execution Testing
+
+Both SQL workflows were tested using separate databases.
+
+| Test database | Exit code | Execution status |
+|---|---:|---|
+| hcl_day20_ecommerce_test_db | 0 | Passed |
+| jfs27_day20_test_db | 0 | Passed |
+
+The temporary test scripts were generated by combining the required schema, seed and reporting scripts and replacing the original database names.
+
+This allowed fresh execution testing without modifying the original databases.
+
+## 8. Execution Instructions
+
+### Prerequisites
+
+- MySQL Server 8.0
+- MySQL Workbench
+- A running MySQL service
+- Valid MySQL credentials
+
+### E-commerce Database
+
+Execute the following files in order using MySQL Workbench:
+
+1. daily-hands-on/schema.sql
+2. daily-hands-on/seed.sql
+3. daily-hands-on/joins.sql
+
+The joins.sql file contains 10 reporting queries and 4 validation queries.
+
+### JFS-27 Project Database
+
+If the Day 19 project database has not already been created, execute:
+
+1. ../day-19-crud-operations/project/schema.sql
+2. ../day-19-crud-operations/project/seed.sql
+
+Then execute:
+
+3. project/project-reports.sql
+
+The project-reports.sql file contains 5 business reports and 5 validation queries.
+
+Seed scripts should be executed only against newly initialized, empty databases to avoid duplicate primary key errors.
+
+Reporting and validation queries are read-only and can be executed repeatedly.
+
+## 9. Important Learnings
+
+### WHERE vs HAVING
+
+WHERE filters individual records before grouping.
+
+HAVING filters grouped results after aggregation.
+
+### COUNT(*) vs COUNT(column)
+
+COUNT(*) counts all result rows.
+
+COUNT(column) counts only non-NULL values.
+
+COUNT(DISTINCT column) counts unique non-NULL values.
+
+### UNION vs UNION ALL
+
+UNION removes identical result rows.
+
+UNION ALL retains all result rows.
+
+MySQL does not directly support FULL OUTER JOIN. It was emulated using LEFT JOIN, RIGHT JOIN and UNION with unique identifiers.
+
+### SELF JOIN
+
+A SELF JOIN connects a table to itself using different aliases. It was used to retrieve employee-manager relationships.
+
+## 10. Scope and Limitations
+
+- The reports use demonstration data.
+- The e-commerce average order value threshold is INR 3,000.
+- The customer satisfaction threshold is 4 out of 5.
+- SLA reports use stored breach flags rather than live overdue calculations.
+- Agent completion metrics represent handled tickets that are currently completed, not necessarily tickets resolved by that particular agent.
+- No changes were made to the existing Java microservices.
+- Fresh execution tests use separate database names.
+
+## 11. Deliverables
+
+- E-commerce database schema
+- E-commerce sample data
+- 10 reporting queries
+- 5 JFS-27 business reports
+- 9 additional validation queries
+- Fresh execution testing
+- Technical evidence screenshots
+- README documentation
+
+## 12. Git Commit
+
+Planned submission commit:
+
+`day-20: joins-aggregations`
+
+## 13. Conclusion
+
+Implemented SQL joins, aggregate functions and business reporting queries for both an e-commerce database and the JFS-27 IT Helpdesk project.
+
+The reporting queries returned the expected row counts, and both database workflows completed fresh execution testing with exit code 0.
