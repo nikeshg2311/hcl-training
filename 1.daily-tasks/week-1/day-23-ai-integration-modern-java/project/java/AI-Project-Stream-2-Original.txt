@@ -1,0 +1,18 @@
+import java.util.Map;
+import java.util.stream.Collectors;
+import model.Ticket;
+
+Map<String, Long> activeTicketWorkload = tickets.stream()
+        .filter(ticket ->
+                "OPEN".equals(ticket.getStatus())
+                || "IN_PROGRESS".equals(ticket.getStatus()))
+        .filter(ticket ->
+                ticket.getAssignedTo() != null
+                && !ticket.getAssignedTo().isBlank())
+        .collect(Collectors.groupingBy(
+                Ticket::getAssignedTo,
+                Collectors.counting()
+        ));
+
+activeTicketWorkload.forEach((agent, count) ->
+        System.out.printf("%s: %d%n", agent, count));

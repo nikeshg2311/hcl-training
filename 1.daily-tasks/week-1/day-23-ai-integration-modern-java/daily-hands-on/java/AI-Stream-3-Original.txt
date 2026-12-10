@@ -1,0 +1,13 @@
+import java.util.Comparator;
+import java.util.List;
+
+List<Student> topThreeStudents = students.stream()
+        .sorted(Comparator.comparingInt(Student::marks)
+                .reversed()
+                .thenComparingInt(Student::id))
+        .limit(3)
+        .toList();
+
+topThreeStudents.forEach(student ->
+        System.out.printf("%d, %s, %d%n",
+                student.id(), student.name(), student.marks()));

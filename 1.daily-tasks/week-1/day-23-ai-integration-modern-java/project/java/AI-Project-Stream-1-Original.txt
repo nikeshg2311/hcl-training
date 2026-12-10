@@ -1,0 +1,42 @@
+DAY 23 - AI Integration (Modern Java + SQL)
+Project: JFS-27 IT Helpdesk
+AI Tool: GitHub Copilot
+
+PROJECT STREAM 1 - URGENT UNRESOLVED TICKETS
+
+Business Requirement:
+Retrieve HIGH and CRITICAL priority tickets whose
+status is OPEN or IN_PROGRESS for the Team Lead
+dashboard.
+
+Original AI-Generated Pipeline:
+
+List<Ticket> urgentUnresolvedTickets = tickets.stream()
+        .filter(ticket ->
+            ("HIGH".equals(ticket.getPriority()) ||
+             "CRITICAL".equals(ticket.getPriority()))
+            &&
+            ("OPEN".equals(ticket.getStatus()) ||
+             "IN_PROGRESS".equals(ticket.getStatus())))
+        .sorted(Comparator.comparing(Ticket::getTicketId))
+        .toList();
+
+Human Review:
+The original pipeline was functionally correct.
+String-based status comparisons were replaced with
+TicketStatus enum constants, and filtering conditions
+were separated to improve readability.
+
+Expected Ticket IDs: 101, 102, 107, 108
+Actual Ticket IDs: 101, 102, 107, 108
+
+Original AI Validation: PASS
+Improved Pipeline Validation: PASS
+
+Improvement Type:
+Type safety, readability and maintainability.
+
+Functional Errors Identified: None.
+
+Note:
+Original pipeline restored from AI-USAGE.md.
