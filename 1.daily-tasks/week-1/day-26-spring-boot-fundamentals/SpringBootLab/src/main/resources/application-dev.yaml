@@ -1,0 +1,9 @@
+helpdesk:
+  app-name: Helpdesk Dev
+  max-tickets: 10
+  notifications-enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.hcl.springbootlab: DEBUG

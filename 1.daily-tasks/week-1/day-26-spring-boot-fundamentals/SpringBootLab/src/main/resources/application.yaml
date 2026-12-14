@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: spring-boot-lab
+
+server:
+  port: 8080
+  address: 127.0.0.1
+
+helpdesk:
+  app-name: Helpdesk Default
+  max-tickets: 100
+  notifications-enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,11 @@
+helpdesk:
+  ticket:
+    service-name: JFS-27 Ticket Service - Development
+    max-tickets: 50
+    sla-target-hours: 2
+    notifications-enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.hcl.jfs27.ticket: DEBUG

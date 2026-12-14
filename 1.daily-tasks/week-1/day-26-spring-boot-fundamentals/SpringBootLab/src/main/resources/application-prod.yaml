@@ -1,0 +1,13 @@
+helpdesk:
+  app-name: Helpdesk Production
+  max-tickets: 1000
+  notifications-enabled: true
+
+logging:
+  level:
+    root: INFO
+
+spring:
+  devtools:
+    restart:
+      enabled: false

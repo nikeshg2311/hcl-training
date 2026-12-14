@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: jfs27-ticket-service
+
+server:
+  port: 8081
+  address: 127.0.0.1
+
+helpdesk:
+  ticket:
+    service-name: JFS-27 Ticket Service
+    max-tickets: 100
+    sla-target-hours: 24
+    notifications-enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

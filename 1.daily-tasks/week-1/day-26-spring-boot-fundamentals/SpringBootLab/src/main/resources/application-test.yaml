@@ -1,0 +1,8 @@
+helpdesk:
+  app-name: Helpdesk Test
+  max-tickets: 5
+  notifications-enabled: false
+
+logging:
+  level:
+    root: WARN

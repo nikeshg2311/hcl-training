@@ -1,0 +1,15 @@
+spring:
+  devtools:
+    restart:
+      enabled: false
+
+helpdesk:
+  ticket:
+    service-name: JFS-27 Ticket Service - Production
+    max-tickets: 10000
+    sla-target-hours: 24
+    notifications-enabled: true
+
+logging:
+  level:
+    root: INFO

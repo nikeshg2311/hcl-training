@@ -1,0 +1,10 @@
+helpdesk:
+  ticket:
+    service-name: JFS-27 Ticket Service - Testing
+    max-tickets: 10
+    sla-target-hours: 1
+    notifications-enabled: false
+
+logging:
+  level:
+    root: WARN
