@@ -1,0 +1,937 @@
+{
+  "info": {
+    "_postman_id": "9e770925-a86d-44fb-af2a-ed119a604e1e",
+    "name": "Day 28 - JFS-27 Ticket REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60875419",
+    "_collection_link": "https://go.postman.co/collection/60875419-9e770925-a86d-44fb-af2a-ed119a604e1e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Get All Tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Create Network Ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Network ticket created correctly\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(ticket.ticketId).to.be.a(\"number\");",
+              "    pm.expect(ticket.ticketId).to.be.above(0);",
+              "    pm.expect(ticket.title).to.eql(\"Unable to connect to WiFi\");",
+              "    pm.expect(ticket.category).to.eql(\"NETWORK\");",
+              "    pm.expect(ticket.priority).to.eql(\"HIGH\");",
+              "    pm.expect(ticket.status).to.eql(\"OPEN\");",
+              "});",
+              "",
+              "pm.test(\"Location header is correct\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(pm.response.headers.get(\"Location\"))",
+              "        .to.eql(\"/api/v1/tickets/\" + ticket.ticketId);",
+              "});",
+              "",
+              "pm.test(\"Internal notes are not exposed\", function () {",
+              "    pm.expect(pm.response.json()).to.not.have.property(\"notes\");",
+              "});",
+              "",
+              "if (pm.response.code === 201) {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.collectionVariables.set(",
+              "        \"networkTicketId\", ticket.ticketId",
+              "    );",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"Unable to connect to WiFi\",\r\n    \"description\": \"Office WiFi is not connecting\",\r\n    \"category\": \"NETWORK\",\r\n    \"priority\": \"HIGH\",\r\n    \"createdBy\": \"employee1\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Create Software Ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Software ticket created correctly\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(ticket.ticketId).to.be.a(\"number\");",
+              "    pm.expect(ticket.title).to.eql(\"Software installation required\");",
+              "    pm.expect(ticket.category).to.eql(\"SOFTWARE\");",
+              "    pm.expect(ticket.priority).to.eql(\"MEDIUM\");",
+              "    pm.expect(ticket.status).to.eql(\"OPEN\");",
+              "});",
+              "",
+              "pm.test(\"Location header is correct\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(pm.response.headers.get(\"Location\"))",
+              "        .to.eql(\"/api/v1/tickets/\" + ticket.ticketId);",
+              "});",
+              "",
+              "pm.test(\"Ticket ID is unique\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    const networkId = Number(",
+              "        pm.collectionVariables.get(\"networkTicketId\")",
+              "    );",
+              "",
+              "    pm.expect(networkId).to.be.above(0);",
+              "    pm.expect(ticket.ticketId).to.not.eql(networkId);",
+              "});",
+              "",
+              "if (pm.response.code === 201) {",
+              "    pm.collectionVariables.set(",
+              "        \"softwareTicketId\",",
+              "        pm.response.json().ticketId",
+              "    );",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"Software installation required\",\r\n    \"description\": \"Need Microsoft Office installed\",\r\n    \"category\": \"SOFTWARE\",\r\n    \"priority\": \"MEDIUM\",\r\n    \"createdBy\": \"employee2\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Get Ticket By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct ticket is retrieved\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    const expectedId = Number(",
+              "        pm.collectionVariables.get(\"networkTicketId\")",
+              "    );",
+              "",
+              "    pm.expect(ticket.ticketId).to.eql(expectedId);",
+              "    pm.expect(ticket.title).to.eql(\"Unable to connect to WiFi\");",
+              "    pm.expect(ticket.category).to.eql(\"NETWORK\");",
+              "});",
+              "",
+              "pm.test(\"Internal notes are not exposed\", function () {",
+              "    pm.expect(pm.response.json()).to.not.have.property(\"notes\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets/{{networkTicketId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{networkTicketId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Filter By Status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"All returned tickets have OPEN status\", function () {",
+              "    const tickets = pm.response.json();",
+              "",
+              "    pm.expect(tickets).to.be.an(\"array\");",
+              "    pm.expect(tickets.length).to.be.above(0);",
+              "",
+              "    tickets.forEach(ticket => {",
+              "        pm.expect(ticket.status).to.eql(\"OPEN\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Both newly created tickets are included\", function () {",
+              "    const tickets = pm.response.json();",
+              "",
+              "    const ids = tickets.map(ticket => ticket.ticketId);",
+              "",
+              "    const networkId = Number(",
+              "        pm.collectionVariables.get(\"networkTicketId\")",
+              "    );",
+              "",
+              "    const softwareId = Number(",
+              "        pm.collectionVariables.get(\"softwareTicketId\")",
+              "    );",
+              "",
+              "    pm.expect(ids).to.include(networkId);",
+              "    pm.expect(ids).to.include(softwareId);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets?status=OPEN",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "OPEN"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Filter By Priority",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"All returned tickets have HIGH priority\", function () {",
+              "    const tickets = pm.response.json();",
+              "",
+              "    pm.expect(tickets).to.be.an(\"array\");",
+              "    pm.expect(tickets.length).to.be.above(0);",
+              "",
+              "    tickets.forEach(ticket => {",
+              "        pm.expect(ticket.priority).to.eql(\"HIGH\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Network ticket included and software ticket excluded\", function () {",
+              "    const tickets = pm.response.json();",
+              "",
+              "    const ids = tickets.map(ticket => ticket.ticketId);",
+              "",
+              "    const networkId = Number(",
+              "        pm.collectionVariables.get(\"networkTicketId\")",
+              "    );",
+              "",
+              "    const softwareId = Number(",
+              "        pm.collectionVariables.get(\"softwareTicketId\")",
+              "    );",
+              "",
+              "    pm.expect(ids).to.include(networkId);",
+              "    pm.expect(ids).to.not.include(softwareId);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets?priority=HIGH",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ],
+          "query": [
+            {
+              "key": "priority",
+              "value": "HIGH"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Update Ticket Status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Ticket status updated correctly\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    const expectedId = Number(",
+              "        pm.collectionVariables.get(\"networkTicketId\")",
+              "    );",
+              "",
+              "    pm.expect(ticket.ticketId).to.eql(expectedId);",
+              "    pm.expect(ticket.status).to.eql(\"IN_PROGRESS\");",
+              "});",
+              "",
+              "pm.test(\"Other ticket fields remain unchanged\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(ticket.title).to.eql(\"Unable to connect to WiFi\");",
+              "    pm.expect(ticket.description).to.eql(\"Office WiFi is not connecting\");",
+              "    pm.expect(ticket.category).to.eql(\"NETWORK\");",
+              "    pm.expect(ticket.priority).to.eql(\"HIGH\");",
+              "    pm.expect(ticket.createdBy).to.eql(\"employee1\");",
+              "    pm.expect(ticket.assignedTo).to.eql(\"\");",
+              "    pm.expect(ticket.closedAt).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"status\": \"IN_PROGRESS\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets/{{networkTicketId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{networkTicketId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Update Ticket Priority",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Ticket priority updated correctly\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    const expectedId = Number(",
+              "        pm.collectionVariables.get(\"networkTicketId\")",
+              "    );",
+              "",
+              "    pm.expect(ticket.ticketId).to.eql(expectedId);",
+              "    pm.expect(ticket.priority).to.eql(\"CRITICAL\");",
+              "});",
+              "",
+              "pm.test(\"Other ticket fields remain unchanged\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(ticket.status).to.eql(\"IN_PROGRESS\");",
+              "    pm.expect(ticket.title).to.eql(\"Unable to connect to WiFi\");",
+              "    pm.expect(ticket.description).to.eql(\"Office WiFi is not connecting\");",
+              "    pm.expect(ticket.category).to.eql(\"NETWORK\");",
+              "    pm.expect(ticket.createdBy).to.eql(\"employee1\");",
+              "    pm.expect(ticket.assignedTo).to.eql(\"\");",
+              "    pm.expect(ticket.closedAt).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"priority\": \"CRITICAL\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets/{{networkTicketId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{networkTicketId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Close Ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Ticket closed successfully\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    const expectedId = Number(",
+              "        pm.collectionVariables.get(\"networkTicketId\")",
+              "    );",
+              "",
+              "    pm.expect(ticket.ticketId).to.eql(expectedId);",
+              "    pm.expect(ticket.status).to.eql(\"CLOSED\");",
+              "    pm.expect(ticket.priority).to.eql(\"CRITICAL\");",
+              "});",
+              "",
+              "pm.test(\"Closure timestamp is generated\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(ticket.closedAt).to.be.a(\"string\");",
+              "    pm.expect(Date.parse(ticket.closedAt)).to.not.be.NaN;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"status\": \"CLOSED\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets/{{networkTicketId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{networkTicketId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Invalid Closed Ticket Transition",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "",
+              "pm.test(\"Correct conflict message is returned\", function () {",
+              "    const error = pm.response.json();",
+              "",
+              "    pm.expect(error.status).to.eql(409);",
+              "    pm.expect(error.message)",
+              "        .to.eql(\"Closed tickets must be reopened first\");",
+              "});",
+              "",
+              "pm.test(\"Internal stack trace is not exposed\", function () {",
+              "    const error = pm.response.json();",
+              "",
+              "    pm.expect(error).to.not.have.property(\"trace\");",
+              "    pm.expect(error).to.not.have.property(\"exception\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"status\": \"IN_PROGRESS\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets/{{networkTicketId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{networkTicketId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Reopen Ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Ticket reopened successfully\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    const expectedId = Number(",
+              "        pm.collectionVariables.get(\"networkTicketId\")",
+              "    );",
+              "",
+              "    pm.expect(ticket.ticketId).to.eql(expectedId);",
+              "    pm.expect(ticket.status).to.eql(\"OPEN\");",
+              "});",
+              "",
+              "pm.test(\"Closure timestamp is cleared\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(ticket.closedAt).to.eql(null);",
+              "});",
+              "",
+              "pm.test(\"Other ticket details remain unchanged\", function () {",
+              "    const ticket = pm.response.json();",
+              "",
+              "    pm.expect(ticket.priority).to.eql(\"CRITICAL\");",
+              "    pm.expect(ticket.title).to.eql(\"Unable to connect to WiFi\");",
+              "    pm.expect(ticket.category).to.eql(\"NETWORK\");",
+              "    pm.expect(ticket.description).to.eql(\"Office WiFi is not connecting\");",
+              "    pm.expect(ticket.createdBy).to.eql(\"employee1\");",
+              "    pm.expect(ticket.assignedTo).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"status\": \"OPEN\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets/{{networkTicketId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{networkTicketId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Get Nonexistent Ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Correct error response is returned\", function () {",
+              "    const error = pm.response.json();",
+              "",
+              "    pm.expect(error.status).to.eql(404);",
+              "    pm.expect(error.error).to.eql(\"Not Found\");",
+              "    pm.expect(error.path).to.eql(\"/api/v1/tickets/999999\");",
+              "});",
+              "",
+              "pm.test(\"Internal stack trace is not exposed\", function () {",
+              "    const error = pm.response.json();",
+              "",
+              "    pm.expect(error).to.not.have.property(\"trace\");",
+              "    pm.expect(error).to.not.have.property(\"exception\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets/999999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13 - Create Invalid Ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Title validation error is returned\", function () {",
+              "    const error = pm.response.json();",
+              "",
+              "    pm.expect(error.status).to.eql(400);",
+              "    pm.expect(error.message.toLowerCase()).to.include(\"title\");",
+              "});",
+              "",
+              "pm.test(\"Internal stack trace is not exposed\", function () {",
+              "    const error = pm.response.json();",
+              "",
+              "    pm.expect(error).to.not.have.property(\"trace\");",
+              "    pm.expect(error).to.not.have.property(\"exception\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"\",\r\n    \"description\": \"Testing invalid ticket creation\",\r\n    \"category\": \"NETWORK\",\r\n    \"priority\": \"HIGH\",\r\n    \"createdBy\": \"employee1\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "14 - Update With Invalid Status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Invalid status error is returned\", function () {",
+              "    const error = pm.response.json();",
+              "",
+              "    pm.expect(error.status).to.eql(400);",
+              "    pm.expect(error.message.toLowerCase()).to.include(\"status\");",
+              "});",
+              "",
+              "pm.test(\"Internal stack trace is not exposed\", function () {",
+              "    const error = pm.response.json();",
+              "",
+              "    pm.expect(error).to.not.have.property(\"trace\");",
+              "    pm.expect(error).to.not.have.property(\"exception\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"status\": \"INVALID_STATUS\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/tickets/{{networkTicketId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{networkTicketId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "15 - Existing Ticket Summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Existing summary endpoint works correctly\", function () {",
+              "    const summary = pm.response.json();",
+              "",
+              "    pm.expect(summary).to.be.an(\"object\");",
+              "    pm.expect(summary.totalTickets).to.be.a(\"number\");",
+              "});",
+              "",
+              "pm.test(\"New tickets are reflected in existing summary\", function () {",
+              "    const summary = pm.response.json();",
+              "",
+              "    pm.expect(summary.totalTickets).to.be.at.least(2);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/api/tickets/summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "tickets",
+            "summary"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "networkTicketId",
+      "value": ""
+    },
+    {
+      "key": "softwareTicketId",
+      "value": ""
+    }
+  ]
+}
