@@ -1,0 +1,825 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "JFS-27 IT Helpdesk API",
+    "description": "Create tickets, follow public comments and inspect service settings. Data is stored in memory.",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8091",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/api/v1/tickets": {
+      "get": {
+        "tags": [
+          "Tickets and public comments"
+        ],
+        "summary": "List tickets",
+        "description": "Combine optional status and priority filters to narrow the results.",
+        "operationId": "getAllTickets",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Ticket status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "OPEN"
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "description": "Ticket priority",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "HIGH"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching tickets, possibly an empty list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketResponse"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 400,
+                  "title": "Bad Request",
+                  "detail": "Priority must be LOW, MEDIUM, HIGH or CRITICAL",
+                  "errors": [
+                    {
+                      "field": "request",
+                      "message": "Priority must be LOW, MEDIUM, HIGH or CRITICAL"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tickets and public comments"
+        ],
+        "summary": "Create a ticket",
+        "description": "Open an unassigned ticket. Priority is trimmed and normalized to uppercase.",
+        "operationId": "createTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketCreateRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Ticket created. Location contains the new URI.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 400,
+                  "title": "Bad Request",
+                  "detail": "Request validation failed",
+                  "errors": [
+                    {
+                      "field": "priority",
+                      "message": "must be LOW, MEDIUM, HIGH or CRITICAL"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/{id}/comments": {
+      "get": {
+        "tags": [
+          "Tickets and public comments"
+        ],
+        "summary": "List public comments",
+        "description": "Read the public conversation for one ticket in insertion order.",
+        "operationId": "getComments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ticket ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comments or an empty list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommentResponse"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommentResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid path parameter",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 400,
+                  "title": "Bad Request",
+                  "detail": "Invalid request parameter",
+                  "errors": [
+                    {
+                      "field": "id",
+                      "message": "Invalid value for this parameter"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 404,
+                  "title": "Not Found",
+                  "detail": "Ticket not found: 999",
+                  "errors": []
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tickets and public comments"
+        ],
+        "summary": "Add a public comment",
+        "description": "Attach an author and message to an existing ticket.",
+        "operationId": "addComment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ticket ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentCreateRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Comment added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentResponse"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 400,
+                  "title": "Bad Request",
+                  "detail": "Request validation failed",
+                  "errors": [
+                    {
+                      "field": "content",
+                      "message": "must not be blank"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 404,
+                  "title": "Not Found",
+                  "detail": "Ticket not found: 999",
+                  "errors": []
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/{id}": {
+      "get": {
+        "tags": [
+          "Tickets and public comments"
+        ],
+        "summary": "Find a ticket",
+        "description": "Use the ticketId returned by the create operation.",
+        "operationId": "getTicketById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ticket ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ticket details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid path parameter",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 400,
+                  "title": "Bad Request",
+                  "detail": "Invalid request parameter",
+                  "errors": [
+                    {
+                      "field": "id",
+                      "message": "Invalid value for this parameter"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 404,
+                  "title": "Not Found",
+                  "detail": "Ticket not found: 999",
+                  "errors": []
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Tickets and public comments"
+        ],
+        "summary": "Edit a ticket",
+        "description": "Change at least one field. Reopen a closed ticket within three days by setting status to OPEN.",
+        "operationId": "updateTicket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ticket ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketUpdateRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 400,
+                  "title": "Bad Request",
+                  "detail": "Request validation failed",
+                  "errors": [
+                    {
+                      "field": "priority",
+                      "message": "must be LOW, MEDIUM, HIGH or CRITICAL"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 404,
+                  "title": "Not Found",
+                  "detail": "Ticket not found: 999",
+                  "errors": []
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Closed ticket transition rejected",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "status": 409,
+                  "title": "Conflict",
+                  "detail": "Closed tickets must be reopened first",
+                  "errors": []
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/welcome": {
+      "get": {
+        "tags": [
+          "Service overview"
+        ],
+        "summary": "Read the welcome message",
+        "description": "Check the service greeting without creating a ticket.",
+        "operationId": "welcome",
+        "responses": {
+          "200": {
+            "description": "Plain text greeting",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Welcome to JFS-27 IT Helpdesk Ticket Service!"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/summary": {
+      "get": {
+        "tags": [
+          "Service overview"
+        ],
+        "summary": "Read ticket totals",
+        "description": "Count tickets by status and priority in the current in-memory store.",
+        "operationId": "getTicketSummary",
+        "responses": {
+          "200": {
+            "description": "Current ticket counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "totalTickets": 1,
+                  "ticketsByStatus": {
+                    "OPEN": 1
+                  },
+                  "ticketsByPriority": {
+                    "HIGH": 1
+                  },
+                  "storageType": "IN_MEMORY"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/config": {
+      "get": {
+        "tags": [
+          "Service overview"
+        ],
+        "summary": "Read service configuration",
+        "description": "Inspect ticket limits, SLA hours and notification settings for the active profile.",
+        "operationId": "getConfiguration",
+        "responses": {
+          "200": {
+            "description": "Current configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "serviceName": "JFS-27 Ticket Service",
+                  "maxTickets": 100,
+                  "slaTargetHours": 24,
+                  "notificationsEnabled": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TicketCreateRequest": {
+        "required": [
+          "category",
+          "createdBy",
+          "description",
+          "priority",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "category": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "createdBy": {
+            "maxLength": 150,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "description": "Ticket Create Request",
+        "example": {
+          "title": "VPN unavailable",
+          "description": "Cannot connect",
+          "category": "Network",
+          "priority": "HIGH",
+          "createdBy": "Sam"
+        }
+      },
+      "ApiProblem": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          }
+        },
+        "description": "HTTP problem with field errors for invalid input"
+      },
+      "FieldError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "TicketResponse": {
+        "type": "object",
+        "properties": {
+          "ticketId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED"
+            ]
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "assignedTo": {
+            "type": "string"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "description": "Ticket Response",
+        "example": {
+          "ticketId": 1,
+          "title": "VPN unavailable",
+          "description": "Cannot connect",
+          "category": "Network",
+          "priority": "HIGH",
+          "createdBy": "Sam",
+          "status": "OPEN",
+          "assignedTo": "",
+          "closedAt": null
+        }
+      },
+      "CommentCreateRequest": {
+        "required": [
+          "author",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "author": {
+            "maxLength": 150,
+            "minLength": 0,
+            "type": "string"
+          },
+          "content": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "description": "Comment Create Request",
+        "example": {
+          "author": "Sam",
+          "content": "Still unable to connect."
+        }
+      },
+      "CommentResponse": {
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ticketId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "author": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Comment Response",
+        "example": {
+          "commentId": 1,
+          "ticketId": 1,
+          "author": "Sam",
+          "content": "Still unable to connect.",
+          "createdAt": "2026-12-16T10:30:00"
+        }
+      },
+      "TicketUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "description": "Ticket Update Request",
+        "example": {
+          "priority": "MEDIUM"
+        }
+      }
+    }
+  }
+}

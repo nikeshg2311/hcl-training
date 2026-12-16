@@ -1,5 +1,14 @@
 package com.hcl.jfs27.ticket.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Parameter;
+import com.hcl.jfs27.ticket.error.ApiProblem;
+
 import com.hcl.jfs27.ticket.dto.TicketCreateRequest;
 import com.hcl.jfs27.ticket.dto.TicketUpdateRequest;
 import com.hcl.jfs27.ticket.dto.TicketResponse;
@@ -15,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+@Tag(name = "Tickets and public comments")
 @RestController
 @RequestMapping("/api/v1/tickets")
 public class TicketRestController {
@@ -28,6 +38,16 @@ public class TicketRestController {
     }
 
     // 1. Create a new ticket
+    @Operation(summary = "Create a ticket",
+            description = "Open an unassigned ticket. Priority is trimmed and normalized to uppercase.")
+    @ApiResponse(responseCode = "201", description = "Ticket created. Location contains the new URI.",
+            useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Invalid input",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":400,"title":"Bad Request","detail":"Request validation failed","errors":[{"field":"priority","message":"must be LOW, MEDIUM, HIGH or CRITICAL"}]}
+                            """)))
     @PostMapping(
             consumes = {
                     MediaType.APPLICATION_JSON_VALUE,
@@ -53,6 +73,16 @@ public class TicketRestController {
     }
 
     // 2. Retrieve all tickets with optional filters
+    @Operation(summary = "List tickets",
+            description = "Combine optional status and priority filters to narrow the results.")
+    @ApiResponse(responseCode = "200", description = "Matching tickets, possibly an empty list",
+            useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Invalid filter",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":400,"title":"Bad Request","detail":"Priority must be LOW, MEDIUM, HIGH or CRITICAL","errors":[{"field":"request","message":"Priority must be LOW, MEDIUM, HIGH or CRITICAL"}]}
+                            """)))
     @GetMapping(
             produces = {
                     MediaType.APPLICATION_JSON_VALUE,
@@ -60,9 +90,11 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<List<TicketResponse>> getAllTickets(
+            @Parameter(description = "Ticket status", example = "OPEN")
             @RequestParam(name = "status", required = false)
             String status,
 
+            @Parameter(description = "Ticket priority", example = "HIGH")
             @RequestParam(name = "priority", required = false)
             String priority) {
 
@@ -71,6 +103,22 @@ public class TicketRestController {
     }
 
     // 3. Retrieve a specific ticket
+    @Operation(summary = "Find a ticket",
+            description = "Use the ticketId returned by the create operation.")
+    @ApiResponse(responseCode = "200", description = "Ticket details",
+            useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Invalid path parameter",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":400,"title":"Bad Request","detail":"Invalid request parameter","errors":[{"field":"id","message":"Invalid value for this parameter"}]}
+                            """)))
+    @ApiResponse(responseCode = "404", description = "Ticket not found",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":404,"title":"Not Found","detail":"Ticket not found: 999","errors":[]}
+                            """)))
     @GetMapping(
             value = "/{id}",
             produces = {
@@ -79,6 +127,7 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<TicketResponse> getTicketById(
+            @Parameter(description = "Ticket ID", example = "1")
             @PathVariable("id") Long id) {
 
         return ResponseEntity.ok(
@@ -86,6 +135,28 @@ public class TicketRestController {
     }
 
     // 4. Partially update a ticket
+    @Operation(summary = "Edit a ticket",
+            description = "Change at least one field. Reopen a closed ticket within three days by setting status to OPEN.")
+    @ApiResponse(responseCode = "200", description = "Updated ticket",
+            useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Invalid input",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":400,"title":"Bad Request","detail":"Request validation failed","errors":[{"field":"priority","message":"must be LOW, MEDIUM, HIGH or CRITICAL"}]}
+                            """)))
+    @ApiResponse(responseCode = "404", description = "Ticket not found",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":404,"title":"Not Found","detail":"Ticket not found: 999","errors":[]}
+                            """)))
+    @ApiResponse(responseCode = "409", description = "Closed ticket transition rejected",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":409,"title":"Conflict","detail":"Closed tickets must be reopened first","errors":[]}
+                            """)))
     @PatchMapping(
             value = "/{id}",
             consumes = {
@@ -98,6 +169,7 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<TicketResponse> updateTicket(
+            @Parameter(description = "Ticket ID", example = "1")
             @PathVariable("id") Long id,
             @Valid @RequestBody TicketUpdateRequest request) {
 
@@ -106,6 +178,22 @@ public class TicketRestController {
     }
 
     // 5. Add a public comment to a ticket
+    @Operation(summary = "Add a public comment",
+            description = "Attach an author and message to an existing ticket.")
+    @ApiResponse(responseCode = "201", description = "Comment added",
+            useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Invalid input",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":400,"title":"Bad Request","detail":"Request validation failed","errors":[{"field":"content","message":"must not be blank"}]}
+                            """)))
+    @ApiResponse(responseCode = "404", description = "Ticket not found",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":404,"title":"Not Found","detail":"Ticket not found: 999","errors":[]}
+                            """)))
     @PostMapping(
             value = "/{id}/comments",
             consumes = {
@@ -118,6 +206,7 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<CommentResponse> addComment(
+            @Parameter(description = "Ticket ID", example = "1")
             @PathVariable("id") Long id,
             @Valid @RequestBody CommentCreateRequest request) {
 
@@ -130,6 +219,22 @@ public class TicketRestController {
     }
 
     // 6. Retrieve all public comments for a ticket
+    @Operation(summary = "List public comments",
+            description = "Read the public conversation for one ticket in insertion order.")
+    @ApiResponse(responseCode = "200", description = "Comments or an empty list",
+            useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Invalid path parameter",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":400,"title":"Bad Request","detail":"Invalid request parameter","errors":[{"field":"id","message":"Invalid value for this parameter"}]}
+                            """)))
+    @ApiResponse(responseCode = "404", description = "Ticket not found",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblem.class),
+                    examples = @ExampleObject(value = """
+                            {"status":404,"title":"Not Found","detail":"Ticket not found: 999","errors":[]}
+                            """)))
     @GetMapping(
             value = "/{id}/comments",
             produces = {
@@ -138,6 +243,7 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<List<CommentResponse>> getComments(
+            @Parameter(description = "Ticket ID", example = "1")
             @PathVariable("id") Long id) {
 
         return ResponseEntity.ok(
