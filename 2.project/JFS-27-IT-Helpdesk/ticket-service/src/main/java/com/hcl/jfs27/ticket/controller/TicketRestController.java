@@ -7,6 +7,7 @@ import com.hcl.jfs27.ticket.dto.CommentCreateRequest;
 import com.hcl.jfs27.ticket.dto.CommentResponse;
 import com.hcl.jfs27.ticket.service.TicketApiService;
 
+import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -38,7 +39,7 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<TicketResponse> createTicket(
-            @RequestBody TicketCreateRequest request) {
+            @Valid @RequestBody TicketCreateRequest request) {
 
         TicketResponse response =
                 ticketApiService.createTicket(request);
@@ -98,7 +99,7 @@ public class TicketRestController {
     )
     public ResponseEntity<TicketResponse> updateTicket(
             @PathVariable("id") Long id,
-            @RequestBody TicketUpdateRequest request) {
+            @Valid @RequestBody TicketUpdateRequest request) {
 
         return ResponseEntity.ok(
                 ticketApiService.updateTicket(id, request));
@@ -118,7 +119,7 @@ public class TicketRestController {
     )
     public ResponseEntity<CommentResponse> addComment(
             @PathVariable("id") Long id,
-            @RequestBody CommentCreateRequest request) {
+            @Valid @RequestBody CommentCreateRequest request) {
 
         CommentResponse response =
                 ticketApiService.addComment(id, request);

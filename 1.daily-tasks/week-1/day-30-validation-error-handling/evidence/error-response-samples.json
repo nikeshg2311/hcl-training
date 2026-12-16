@@ -1,0 +1,281 @@
+[
+  {
+    "name": "02 Reject invalid ISBN checksum",
+    "method": "POST",
+    "url": "http://127.0.0.1:8080/api/v1/books",
+    "requestBody": "{\n  \"title\": \"Java Basics\",\n  \"author\": \"Sam\",\n  \"price\": 299,\n  \"isbn\": \"9780306406158\"\n}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Request validation failed",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "isbn",
+          "message": "must be a valid ISBN-10 or ISBN-13"
+        }
+      ]
+    }
+  },
+  {
+    "name": "03 Collect multiple book errors",
+    "method": "PUT",
+    "url": "http://127.0.0.1:8080/api/v1/books/5",
+    "requestBody": "{\n  \"title\": \" \",\n  \"author\": \"\",\n  \"price\": -1,\n  \"isbn\": \"123\"\n}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Request validation failed",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "author",
+          "message": "must not be blank"
+        },
+        {
+          "field": "isbn",
+          "message": "must be a valid ISBN-10 or ISBN-13"
+        },
+        {
+          "field": "price",
+          "message": "must be greater than 0"
+        },
+        {
+          "field": "title",
+          "message": "must not be blank"
+        }
+      ]
+    }
+  },
+  {
+    "name": "04 Reject zero price",
+    "method": "PATCH",
+    "url": "http://127.0.0.1:8080/api/v1/books/5",
+    "requestBody": "{\n  \"price\": 0\n}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Request validation failed",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "price",
+          "message": "must be greater than 0"
+        }
+      ]
+    }
+  },
+  {
+    "name": "05 Reject empty book update",
+    "method": "PATCH",
+    "url": "http://127.0.0.1:8080/api/v1/books/5",
+    "requestBody": "{}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "At least one update field is required",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "request",
+          "message": "At least one update field is required"
+        }
+      ]
+    }
+  },
+  {
+    "name": "07 Reject malformed JSON",
+    "method": "POST",
+    "url": "http://127.0.0.1:8080/api/v1/books",
+    "requestBody": "{",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Invalid request body",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "body",
+          "message": "Check the body syntax and field types"
+        }
+      ]
+    }
+  },
+  {
+    "name": "10 Report missing book",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/api/v1/books/5",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Book not found with ID: 5",
+      "status": 404,
+      "title": "Not Found",
+      "errors": []
+    }
+  },
+  {
+    "name": "12 Reject unknown priority",
+    "method": "POST",
+    "url": "http://127.0.0.1:8081/api/v1/tickets",
+    "requestBody": "{\n  \"title\": \"VPN unavailable\",\n  \"description\": \"Cannot connect\",\n  \"category\": \"Network\",\n  \"priority\": \"URGENT\",\n  \"createdBy\": \"Sam\"\n}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Request validation failed",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "priority",
+          "message": "must be LOW, MEDIUM, HIGH or CRITICAL"
+        }
+      ]
+    }
+  },
+  {
+    "name": "13 Report missing ticket fields",
+    "method": "POST",
+    "url": "http://127.0.0.1:8081/api/v1/tickets",
+    "requestBody": "{}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Request validation failed",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "category",
+          "message": "must not be blank"
+        },
+        {
+          "field": "createdBy",
+          "message": "must not be blank"
+        },
+        {
+          "field": "description",
+          "message": "must not be blank"
+        },
+        {
+          "field": "priority",
+          "message": "must not be null"
+        },
+        {
+          "field": "title",
+          "message": "must not be blank"
+        }
+      ]
+    }
+  },
+  {
+    "name": "14 Reject invalid ticket patch",
+    "method": "PATCH",
+    "url": "http://127.0.0.1:8081/api/v1/tickets/1",
+    "requestBody": "{\n  \"status\": \"UNKNOWN\",\n  \"priority\": \"URGENT\",\n  \"description\": \" \"\n}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Request validation failed",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "description",
+          "message": "must not be blank"
+        },
+        {
+          "field": "priority",
+          "message": "must be LOW, MEDIUM, HIGH or CRITICAL"
+        },
+        {
+          "field": "status",
+          "message": "must be OPEN, IN_PROGRESS, RESOLVED or CLOSED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "15 Reject empty ticket patch",
+    "method": "PATCH",
+    "url": "http://127.0.0.1:8081/api/v1/tickets/1",
+    "requestBody": "{}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "At least one update field is required",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "request",
+          "message": "At least one update field is required"
+        }
+      ]
+    }
+  },
+  {
+    "name": "18 Reject blank comment",
+    "method": "POST",
+    "url": "http://127.0.0.1:8081/api/v1/tickets/1/comments",
+    "requestBody": "{\n  \"author\": \" \",\n  \"content\": \"\"\n}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Request validation failed",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "author",
+          "message": "must not be blank"
+        },
+        {
+          "field": "content",
+          "message": "must not be blank"
+        }
+      ]
+    }
+  },
+  {
+    "name": "20 Reject invalid ticket ID",
+    "method": "GET",
+    "url": "http://127.0.0.1:8081/api/v1/tickets/abc",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Invalid request parameter",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "id",
+          "message": "Invalid value for this parameter"
+        }
+      ]
+    }
+  },
+  {
+    "name": "21 Reject invalid filter",
+    "method": "GET",
+    "url": "http://127.0.0.1:8081/api/v1/tickets?priority=URGENT",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Priority must be LOW, MEDIUM, HIGH or CRITICAL",
+      "status": 400,
+      "title": "Bad Request",
+      "errors": [
+        {
+          "field": "request",
+          "message": "Priority must be LOW, MEDIUM, HIGH or CRITICAL"
+        }
+      ]
+    }
+  },
+  {
+    "name": "23 Preserve closed ticket conflict",
+    "method": "PATCH",
+    "url": "http://127.0.0.1:8081/api/v1/tickets/1",
+    "requestBody": "{\n  \"status\": \"RESOLVED\"\n}",
+    "contentType": "application/problem+json",
+    "response": {
+      "detail": "Closed tickets must be reopened first",
+      "status": 409,
+      "title": "Conflict",
+      "errors": []
+    }
+  }
+]

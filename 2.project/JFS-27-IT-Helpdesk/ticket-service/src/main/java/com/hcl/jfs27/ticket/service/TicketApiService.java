@@ -15,7 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Set;
+import com.hcl.jfs27.ticket.validation.PriorityValidator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.LinkedHashMap;
@@ -26,9 +26,6 @@ import java.time.LocalDateTime;
 public class TicketApiService {
 
     private final TicketService ticketService;
-
-    private static final Set<String> VALID_PRIORITIES =
-            Set.of("LOW", "MEDIUM", "HIGH", "CRITICAL");
 
     // Day 29: In-memory public comment storage
     private final Map<Long, List<CommentResponse>> comments =
@@ -256,7 +253,7 @@ public class TicketApiService {
         String value = requireText(priority, "Priority")
                 .toUpperCase(Locale.ROOT);
 
-        if (!VALID_PRIORITIES.contains(value)) {
+        if (!PriorityValidator.isAllowed(value)) {
             throw badRequest(
                     "Priority must be LOW, MEDIUM, HIGH or CRITICAL");
         }
