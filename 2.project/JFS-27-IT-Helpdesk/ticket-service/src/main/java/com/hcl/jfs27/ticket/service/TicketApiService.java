@@ -3,6 +3,8 @@ package com.hcl.jfs27.ticket.service;
 import com.hcl.jfs27.ticket.dto.TicketCreateRequest;
 import com.hcl.jfs27.ticket.dto.TicketUpdateRequest;
 import com.hcl.jfs27.ticket.dto.TicketResponse;
+import com.hcl.jfs27.ticket.dto.CommentCreateRequest;
+import com.hcl.jfs27.ticket.dto.CommentResponse;
 
 import model.Ticket;
 import model.TicketStatus;
@@ -15,6 +17,10 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Set;
 import java.util.Locale;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.time.LocalDateTime;
 
 @Service
 public class TicketApiService {
@@ -23,6 +29,12 @@ public class TicketApiService {
 
     private static final Set<String> VALID_PRIORITIES =
             Set.of("LOW", "MEDIUM", "HIGH", "CRITICAL");
+
+    // Day 29: In-memory public comment storage
+    private final Map<Long, List<CommentResponse>> comments =
+            new LinkedHashMap<>();
+
+    private long nextCommentId = 1;
 
     public TicketApiService(TicketService ticketService) {
         this.ticketService = ticketService;
@@ -37,10 +49,13 @@ public class TicketApiService {
         }
 
         String title = requireText(request.title(), "Title");
+
         String description = requireText(
                 request.description(), "Description");
+
         String category = requireText(
                 request.category(), "Category");
+
         String createdBy = requireText(
                 request.createdBy(), "CreatedBy");
 
@@ -140,7 +155,9 @@ public class TicketApiService {
 
                 try {
                     ticketService.reopenTicket(id);
+
                 } catch (IllegalStateException exception) {
+
                     throw new ResponseStatusException(
                             HttpStatus.CONFLICT,
                             exception.getMessage());
@@ -167,7 +184,54 @@ public class TicketApiService {
         return toResponse(ticket);
     }
 
-    // 5. Find a ticket or return 404
+    // 5. Add a public comment to a ticket
+    public synchronized CommentResponse addComment(
+            Long ticketId, CommentCreateRequest request) {
+
+        // Ensure the parent ticket exists
+        findTicket(ticketId);
+
+        if (request == null) {
+            throw badRequest("Request body is required");
+        }
+
+        String author = requireText(
+                request.author(), "Comment author");
+
+        String content = requireText(
+                request.content(), "Comment content");
+
+        // Create a new comment
+        CommentResponse comment = new CommentResponse(
+                nextCommentId++,
+                ticketId,
+                author,
+                content,
+                LocalDateTime.now()
+        );
+
+        // Create a comment list if it does not exist
+        comments.computeIfAbsent(
+                ticketId, id -> new ArrayList<>()
+        ).add(comment);
+
+        return comment;
+    }
+
+    // 6. Retrieve all public comments for a ticket
+    public synchronized List<CommentResponse> getComments(
+            Long ticketId) {
+
+        // Return 404 if the ticket does not exist
+        findTicket(ticketId);
+
+        // Return an empty list if no comments exist
+        return List.copyOf(
+                comments.getOrDefault(ticketId, List.of())
+        );
+    }
+
+    // 7. Find a ticket or return 404
     private Ticket findTicket(Long id) {
 
         return ticketService.findTicketById(id)
@@ -176,7 +240,7 @@ public class TicketApiService {
                         "Ticket not found: " + id));
     }
 
-    // 6. Validate required text
+    // 8. Validate required text
     private String requireText(String value, String field) {
 
         if (value == null || value.isBlank()) {
@@ -186,7 +250,7 @@ public class TicketApiService {
         return value.trim();
     }
 
-    // 7. Validate priority
+    // 9. Validate priority
     private String validatePriority(String priority) {
 
         String value = requireText(priority, "Priority")
@@ -200,7 +264,7 @@ public class TicketApiService {
         return value;
     }
 
-    // 8. Validate status
+    // 10. Validate status
     private String validateStatus(String status) {
 
         String value = requireText(status, "Status")
@@ -208,20 +272,22 @@ public class TicketApiService {
 
         try {
             return TicketStatus.valueOf(value).name();
+
         } catch (IllegalArgumentException exception) {
+
             throw badRequest(
                     "Status must be OPEN, IN_PROGRESS, RESOLVED or CLOSED");
         }
     }
 
-    // 9. Generate a 400 Bad Request exception
+    // 11. Generate a 400 Bad Request exception
     private ResponseStatusException badRequest(String message) {
 
         return new ResponseStatusException(
                 HttpStatus.BAD_REQUEST, message);
     }
 
-    // 10. Mapping layer: Entity to Response DTO
+    // 12. Mapping layer: Entity to Response DTO
     private TicketResponse toResponse(Ticket ticket) {
 
         return new TicketResponse(
