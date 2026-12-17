@@ -53,11 +53,11 @@ public class TicketController {
     }
 
     @Operation(summary = "Read ticket totals",
-            description = "Count tickets by status and priority in the current in-memory store.")
+            description = "Count tickets by status and priority in the ticket database.")
     @ApiResponse(responseCode = "200", description = "Current ticket counts",
             content = @Content(mediaType = "application/json",
                     schema = @Schema(type = "object"),
-                    examples = @ExampleObject(value = "{\"totalTickets\":1,\"ticketsByStatus\":{\"OPEN\":1},\"ticketsByPriority\":{\"HIGH\":1},\"storageType\":\"IN_MEMORY\"}")))
+                    examples = @ExampleObject(value = "{\"totalTickets\":1,\"ticketsByStatus\":{\"OPEN\":1},\"ticketsByPriority\":{\"HIGH\":1},\"storageType\":\"JPA\"}")))
     @GetMapping("/summary")
     public Map<String, Object> getTicketSummary() {
 

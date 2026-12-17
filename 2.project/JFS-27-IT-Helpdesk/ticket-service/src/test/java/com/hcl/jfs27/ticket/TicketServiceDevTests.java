@@ -91,7 +91,7 @@ class TicketServiceDevTests {
                 "totalTickets", 0,
                 "ticketsByStatus", Map.of(),
                 "ticketsByPriority", Map.of(),
-                "storageType", "IN_MEMORY"
+                "storageType", "JPA"
             ),
             overviewService.getTicketSummary()
         );

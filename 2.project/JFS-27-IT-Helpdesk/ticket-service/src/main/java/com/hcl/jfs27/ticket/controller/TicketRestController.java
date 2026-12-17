@@ -74,10 +74,11 @@ public class TicketRestController {
 
     // 2. Retrieve all tickets with optional filters
     @Operation(summary = "List tickets",
-            description = "Combine optional status and priority filters to narrow the results.")
+            description = "Filter by status and priority, then page in insertion order. "
+                    + "Supply page or size to enable pagination. Omit both to return all matches.")
     @ApiResponse(responseCode = "200", description = "Matching tickets, possibly an empty list",
             useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "400", description = "Invalid filter",
+    @ApiResponse(responseCode = "400", description = "Invalid filter or pagination parameter",
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ApiProblem.class),
                     examples = @ExampleObject(value = """
@@ -96,10 +97,18 @@ public class TicketRestController {
 
             @Parameter(description = "Ticket priority", example = "HIGH")
             @RequestParam(name = "priority", required = false)
-            String priority) {
+            String priority,
+
+            @Parameter(description = "Zero-based page index, defaults to 0 when size is supplied",
+                    schema = @Schema(minimum = "0"))
+            @RequestParam(name = "page", required = false) Integer page,
+
+            @Parameter(description = "Tickets per page, defaults to 20 when page is supplied",
+                    schema = @Schema(minimum = "1", maximum = "100"))
+            @RequestParam(name = "size", required = false) Integer size) {
 
         return ResponseEntity.ok(
-                ticketApiService.getAllTickets(status, priority));
+                ticketApiService.getAllTickets(status, priority, page, size));
     }
 
     // 3. Retrieve a specific ticket

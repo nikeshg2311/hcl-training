@@ -4,7 +4,9 @@ import org.springframework.stereotype.Service;
 
 import com.hcl.jfs27.ticket.config.TicketProperties;
 
-import service.TicketService;
+import com.hcl.jfs27.ticket.repository.TicketRecordRepository;
+import com.hcl.jfs27.ticket.entity.TicketRecord;
+import java.util.stream.Collectors;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -13,14 +15,14 @@ import java.util.Map;
 public class TicketOverviewService {
 
     private final TicketProperties properties;
-    private final TicketService ticketService;
+    private final TicketRecordRepository tickets;
 
     public TicketOverviewService(
             TicketProperties properties,
-            TicketService ticketService) {
+            TicketRecordRepository tickets) {
 
         this.properties = properties;
-        this.ticketService = ticketService;
+        this.tickets = tickets;
     }
 
     public Map<String, Object> getConfiguration() {
@@ -46,17 +48,13 @@ public class TicketOverviewService {
 
         Map<String, Object> summary = new LinkedHashMap<>();
 
-        summary.put("totalTickets",
-                ticketService.getAllTickets().size());
-
-        summary.put("ticketsByStatus",
-                ticketService.getTicketsByStatus());
-
-        summary.put("ticketsByPriority",
-                ticketService.getTicketsByPriority());
-
-        summary.put("storageType", "IN_MEMORY");
-
+        var records = tickets.findAll();
+        summary.put("totalTickets", records.size());
+        summary.put("ticketsByStatus", records.stream().collect(
+                Collectors.groupingBy(TicketRecord::getStatus, Collectors.counting())));
+        summary.put("ticketsByPriority", records.stream().collect(
+                Collectors.groupingBy(TicketRecord::getPriority, Collectors.counting())));
+        summary.put("storageType", "JPA");
         return summary;
     }
 }

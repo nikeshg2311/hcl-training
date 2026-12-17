@@ -10,7 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @OpenAPIDefinition(info = @Info(title = "JFS-27 IT Helpdesk API", version = "1.0",
-        description = "Create tickets, follow public comments and inspect service settings. Data is stored in memory."))
+        description = "Create tickets, follow public comments and inspect service settings. Data is stored using Spring Data JPA."))
 @SpringBootApplication
 @ConfigurationPropertiesScan
 public class TicketServiceApplication {

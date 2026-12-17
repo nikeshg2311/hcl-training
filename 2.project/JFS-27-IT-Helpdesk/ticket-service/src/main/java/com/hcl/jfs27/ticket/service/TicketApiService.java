@@ -6,9 +6,15 @@ import com.hcl.jfs27.ticket.dto.TicketResponse;
 import com.hcl.jfs27.ticket.dto.CommentCreateRequest;
 import com.hcl.jfs27.ticket.dto.CommentResponse;
 
-import model.Ticket;
+import com.hcl.jfs27.ticket.entity.*;
+import com.hcl.jfs27.ticket.repository.*;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import model.TicketStatus;
-import service.TicketService;
+
 
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
@@ -17,28 +23,33 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import com.hcl.jfs27.ticket.validation.PriorityValidator;
 import java.util.Locale;
-import java.util.Map;
-import java.util.LinkedHashMap;
-import java.util.ArrayList;
 import java.time.LocalDateTime;
 
 @Service
+@Transactional
 public class TicketApiService {
+    private final TicketRecordRepository tickets;
+    private final CategoryRepository categories;
+    private final RequesterRepository requesters;
+    private final TicketCommentRepository comments;
 
-    private final TicketService ticketService;
-
-    // Day 29: In-memory public comment storage
-    private final Map<Long, List<CommentResponse>> comments =
-            new LinkedHashMap<>();
-
-    private long nextCommentId = 1;
-
-    public TicketApiService(TicketService ticketService) {
-        this.ticketService = ticketService;
+    public TicketApiService(TicketRecordRepository tickets, CategoryRepository categories,
+                            RequesterRepository requesters, TicketCommentRepository comments) {
+        this.tickets = tickets;
+        this.categories = categories;
+        this.requesters = requesters;
+        this.comments = comments;
     }
 
-    // 1. Create a new ticket
-    public synchronized TicketResponse createTicket(
+    // Public display names never grant access to real accounts.
+    private Requester contact(String name) {
+        String email = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)) + "@api.invalid";
+        return requesters.findByEmail(email)
+                .orElseGet(() -> requesters.save(new Requester(name, email)));
+    }
+
+    // Create a new ticket
+    public TicketResponse createTicket(
             TicketCreateRequest request) {
 
         if (request == null) {
@@ -58,31 +69,22 @@ public class TicketApiService {
 
         String priority = validatePriority(request.priority());
 
-        long ticketId = ticketService.getAllTickets()
-                .stream()
-                .mapToLong(Ticket::getTicketId)
-                .max()
-                .orElse(0L) + 1;
-
-        Ticket ticket = new Ticket(
-                ticketId,
-                title,
-                description,
-                category,
-                priority,
-                "OPEN",
-                createdBy,
-                ""
-        );
-
-        ticketService.createTicket(ticket);
-
-        return toResponse(ticket);
+        Category type = categories.findByNameIgnoreCase(category)
+                .orElseGet(() -> categories.save(new Category(category)));
+        TicketRecord ticket = new TicketRecord(contact(createdBy), type, tickets.defaultGroupId(),
+                tickets.defaultPolicyId(), title, description, priority);
+        return toResponse(tickets.save(ticket));
     }
 
-    // 2. Retrieve all tickets with optional filters
-    public synchronized List<TicketResponse> getAllTickets(
-            String status, String priority) {
+    @Transactional(readOnly = true)
+    public List<TicketResponse> getAllTickets(
+            String status, String priority, Integer page, Integer size) {
+
+        int pageIndex = page == null ? 0 : page;
+        int pageSize = size == null ? 20 : size;
+        if (pageIndex < 0 || pageSize < 1 || pageSize > 100) {
+            throw badRequest("Page must be non-negative and size must be between 1 and 100");
+        }
 
         String statusFilter = status == null
                 ? null : validateStatus(status);
@@ -90,29 +92,26 @@ public class TicketApiService {
         String priorityFilter = priority == null
                 ? null : validatePriority(priority);
 
-        return ticketService.getAllTickets()
-                .stream()
-                .filter(ticket -> statusFilter == null
-                        || ticket.getStatus()
-                        .equalsIgnoreCase(statusFilter))
-                .filter(ticket -> priorityFilter == null
-                        || ticket.getPriority()
-                        .equalsIgnoreCase(priorityFilter))
-                .map(this::toResponse)
-                .toList();
+        if ((long) pageIndex * pageSize > Integer.MAX_VALUE) {
+            return List.of();
+        }
+        Pageable paging = page == null && size == null
+                ? Pageable.unpaged() : PageRequest.of(pageIndex, pageSize);
+        return tickets.search(statusFilter, priorityFilter, paging)
+                .stream().map(this::toResponse).toList();
     }
 
-    // 3. Retrieve a ticket by ID
-    public synchronized TicketResponse getTicketById(Long id) {
+    @Transactional(readOnly = true)
+    public TicketResponse getTicketById(Long id) {
 
         return toResponse(findTicket(id));
     }
 
-    // 4. Partially update a ticket
-    public synchronized TicketResponse updateTicket(
+    // Partially update a ticket
+    public TicketResponse updateTicket(
             Long id, TicketUpdateRequest request) {
 
-        Ticket ticket = findTicket(id);
+        TicketRecord ticket = findTicket(id);
 
         if (request == null) {
             throw badRequest("Request body is required");
@@ -139,105 +138,47 @@ public class TicketApiService {
                 ? ticket.getDescription()
                 : requireText(request.description(), "Description");
 
-        // Preserve existing reopening business rule
-        if (!ticket.getStatus().equals(newStatus)) {
-
-            if (ticket.getStatusType() == TicketStatus.CLOSED) {
-
-                if (!newStatus.equals("OPEN")) {
-                    throw new ResponseStatusException(
-                            HttpStatus.CONFLICT,
-                            "Closed tickets must be reopened first");
-                }
-
-                try {
-                    ticketService.reopenTicket(id);
-
-                } catch (IllegalStateException exception) {
-
-                    throw new ResponseStatusException(
-                            HttpStatus.CONFLICT,
-                            exception.getMessage());
-                }
-
-            } else if (newStatus.equals("CLOSED")) {
-
-                ticketService.closeTicket(id);
-
-            } else {
-
-                ticketService.updateTicketStatus(id, newStatus);
+        if ("CLOSED".equals(ticket.getStatus()) && !"CLOSED".equals(newStatus)) {
+            if (!"OPEN".equals(newStatus)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Closed tickets must be reopened first");
+            }
+            if (ticket.getClosedAt() == null || LocalDateTime.now().isAfter(ticket.getClosedAt().plusDays(3))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "The three-day reopening window has expired.");
             }
         }
-
-        if (request.priority() != null) {
-            ticket.setPriority(newPriority);
-        }
-
-        if (request.description() != null) {
-            ticket.setDescription(newDescription);
-        }
-
+        // JPA writes the managed entity when this transaction commits.
+        ticket.update(newStatus, newPriority, newDescription);
         return toResponse(ticket);
     }
 
-    // 5. Add a public comment to a ticket
-    public synchronized CommentResponse addComment(
-            Long ticketId, CommentCreateRequest request) {
-
-        // Ensure the parent ticket exists
-        findTicket(ticketId);
-
-        if (request == null) {
-            throw badRequest("Request body is required");
-        }
-
-        String author = requireText(
-                request.author(), "Comment author");
-
-        String content = requireText(
-                request.content(), "Comment content");
-
-        // Create a new comment
-        CommentResponse comment = new CommentResponse(
-                nextCommentId++,
-                ticketId,
-                author,
-                content,
-                LocalDateTime.now()
-        );
-
-        // Create a comment list if it does not exist
-        comments.computeIfAbsent(
-                ticketId, id -> new ArrayList<>()
-        ).add(comment);
-
-        return comment;
+    public CommentResponse addComment(Long ticketId, CommentCreateRequest request) {
+        TicketRecord ticket = findTicket(ticketId);
+        String author = requireText(request.author(), "Comment author");
+        String content = requireText(request.content(), "Comment content");
+        TicketComment saved = comments.save(new TicketComment(ticket, contact(author), content));
+        return commentResponse(ticketId, saved);
     }
 
-    // 6. Retrieve all public comments for a ticket
-    public synchronized List<CommentResponse> getComments(
-            Long ticketId) {
-
-        // Return 404 if the ticket does not exist
+    @Transactional(readOnly = true)
+    public List<CommentResponse> getComments(Long ticketId) {
         findTicket(ticketId);
-
-        // Return an empty list if no comments exist
-        return List.copyOf(
-                comments.getOrDefault(ticketId, List.of())
-        );
+        return comments.findByTicketIdAndInternalFalseOrderByIdAsc(ticketId).stream()
+                .map(comment -> commentResponse(ticketId, comment)).toList();
     }
 
-    // 7. Find a ticket or return 404
-    private Ticket findTicket(Long id) {
+    private CommentResponse commentResponse(Long ticketId, TicketComment comment) {
+        return new CommentResponse(comment.getId(), ticketId, comment.getAuthor().getName(),
+                comment.getContent(), comment.getCreatedAt());
+    }
 
-        return ticketService.findTicketById(id)
+    private TicketRecord findTicket(Long id) {
+        return tickets.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Ticket not found: " + id));
     }
 
-    // 8. Validate required text
+    // Validate required text
     private String requireText(String value, String field) {
 
         if (value == null || value.isBlank()) {
@@ -247,7 +188,7 @@ public class TicketApiService {
         return value.trim();
     }
 
-    // 9. Validate priority
+    // Validate priority
     private String validatePriority(String priority) {
 
         String value = requireText(priority, "Priority")
@@ -261,7 +202,7 @@ public class TicketApiService {
         return value;
     }
 
-    // 10. Validate status
+    // Validate status
     private String validateStatus(String status) {
 
         String value = requireText(status, "Status")
@@ -277,26 +218,26 @@ public class TicketApiService {
         }
     }
 
-    // 11. Generate a 400 Bad Request exception
+    // Generate a 400 Bad Request exception
     private ResponseStatusException badRequest(String message) {
 
         return new ResponseStatusException(
                 HttpStatus.BAD_REQUEST, message);
     }
 
-    // 12. Mapping layer: Entity to Response DTO
-    private TicketResponse toResponse(Ticket ticket) {
+    // Mapping layer: Entity to Response DTO
+    private TicketResponse toResponse(TicketRecord ticket) {
 
         return new TicketResponse(
-                ticket.getTicketId(),
+                ticket.getId(),
                 ticket.getTitle(),
                 ticket.getDescription(),
-                ticket.getCategory(),
+                ticket.getCategory().getName(),
                 ticket.getPriority(),
                 ticket.getStatus(),
-                ticket.getCreatedBy(),
-                ticket.getAssignedTo(),
-                ticket.getClosedAt().orElse(null)
+                ticket.getRequester().getName(),
+                "",
+                ticket.getClosedAt()
         );
     }
 }

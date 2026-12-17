@@ -1,0 +1,893 @@
+{
+  "item": [
+    {
+      "id": "31b535de-ae5f-4b82-a22e-3d0a05e79e3e",
+      "name": "01 Create book",
+      "request": {
+        "url": {
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{booksUrl}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"JPA {{runId}}\",\n  \"author\": \"Day32 {{runId}}\",\n  \"price\": 250\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "26535623-ae4a-4b89-85f1-ad64c6d54ce0",
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"runId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "id": "49d6ffce-4c3c-4ec6-8529-c44ce5b8da26",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create book (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.id).to.be.above(0);",
+              "    v.set(\"bookId\", String(r.id));",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "396b2918-5a59-4f17-9d2f-0ee795da52c2",
+      "name": "02 Find author ignoring case",
+      "request": {
+        "url": {
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [
+            {
+              "key": "author",
+              "value": "dAY32%20{{runId}}"
+            }
+          ],
+          "variable": [],
+          "raw": "{{booksUrl}}?author=dAY32%20{{runId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "6dab3b91-7e6c-40e1-b732-2a315183bdb7",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Find author ignoring case (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(String(r[0].id)).to.eql(v.get(\"bookId\"));",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "05711ef2-de5c-4abc-a905-0e8795dbdeea",
+      "name": "03 Combine title and author",
+      "request": {
+        "url": {
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [
+            {
+              "key": "title",
+              "value": "jpa"
+            },
+            {
+              "key": "author",
+              "value": "{{runId}}"
+            }
+          ],
+          "variable": [],
+          "raw": "{{booksUrl}}?title=jpa&author={{runId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "c16cdd57-6666-457b-b463-b11f9264f27a",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Combine title and author (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r).to.have.lengthOf(1);",
+              "    pm.expect(String(r[0].id)).to.eql(v.get(\"bookId\"));",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4b548e3a-202f-4bc3-a4ac-76fa2ecbc70a",
+      "name": "04 Reject invalid price",
+      "request": {
+        "url": {
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{booksUrl}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Bad price\",\n  \"author\": \"Sam\",\n  \"price\": -1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "d0678183-3489-4898-8f6a-e3ef8332a3d8",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject invalid price (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.errors.length).to.be.above(0);",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eb2c9d5b-3dab-4224-ad4b-b008a6ff9ba3",
+      "name": "05 Update price",
+      "request": {
+        "url": {
+          "path": [
+            "{{bookId}}"
+          ],
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{booksUrl}}/{{bookId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "PATCH",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 321\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "53e2745d-a8a4-4ede-84f3-5be4aaab87ec",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Update price (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.price).to.eql(321);",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "e8bb5ce2-8056-416b-a87d-013fcca4168f",
+      "name": "06 Read stored price",
+      "request": {
+        "url": {
+          "path": [
+            "{{bookId}}"
+          ],
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{booksUrl}}/{{bookId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "18ed943a-e26d-4190-b22e-0e75075e5cf1",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read stored price (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.price).to.eql(321);",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ab6677fc-a1ee-4f18-bf57-fbed098861f9",
+      "name": "07 Delete test book",
+      "request": {
+        "url": {
+          "path": [
+            "{{bookId}}"
+          ],
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{booksUrl}}/{{bookId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "DELETE"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "28a4561e-93c2-4f03-b752-1e4f1a8e58ae",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Delete test book (204)\", function () {",
+              "    pm.response.to.have.status(204);",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "24fb3cf3-6325-4c8c-84ba-9691ab685ac3",
+      "name": "08 Confirm deletion",
+      "request": {
+        "url": {
+          "path": [
+            "{{bookId}}"
+          ],
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{booksUrl}}/{{bookId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "c309f3c2-21e1-467f-9bfc-86c02b592036",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Confirm deletion (404)\", function () {",
+              "    pm.response.to.have.status(404);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.status).to.eql(404);",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "43313fbf-62ff-43c8-b4ec-1a9a0dfdc882",
+      "name": "09 Create ticket",
+      "request": {
+        "url": {
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{ticketsUrl}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Network {{runId}}\",\n  \"description\": \"Offline\",\n  \"category\": \"Network\",\n  \"priority\": \"HIGH\",\n  \"createdBy\": \"Sam\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "877c4569-89a9-41bc-9b14-95b3d2bc0283",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create ticket (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.status).to.eql(\"OPEN\");",
+              "    v.set(\"ticketId\",String(r.ticketId));",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fd270552-0e65-44b5-8703-6d78d8e9be3c",
+      "name": "10 Filter and page tickets",
+      "request": {
+        "url": {
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [
+            {
+              "key": "priority",
+              "value": "HIGH"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "1"
+            }
+          ],
+          "variable": [],
+          "raw": "{{ticketsUrl}}?priority=HIGH&page=0&size=1"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "9ac9b232-5476-4917-b51c-c8968db3e51f",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Filter and page tickets (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r).to.have.lengthOf(1);",
+              "    pm.expect(r[0].priority).to.eql(\"HIGH\");",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ce4e7556-e297-4f1c-a3ba-f327a693c5f0",
+      "name": "11 Reject invalid page",
+      "request": {
+        "url": {
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "-1"
+            }
+          ],
+          "variable": [],
+          "raw": "{{ticketsUrl}}?page=-1"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "7c60848c-a77d-4458-8c4c-201bc6e18724",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject invalid page (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.errors.length).to.be.above(0);",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5766352d-1d78-48ff-91d7-f5b3627d2c37",
+      "name": "12 Reject invalid priority",
+      "request": {
+        "url": {
+          "path": [
+            "{{ticketId}}"
+          ],
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{ticketsUrl}}/{{ticketId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "PATCH",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"priority\": \"urgent\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "bb8113f7-2371-4e97-b0cc-cb0ce332c69e",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject invalid priority (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.errors.length).to.be.above(0);",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c2c3881c-956f-44a3-a44e-98b05e314b7b",
+      "name": "13 Change ticket status",
+      "request": {
+        "url": {
+          "path": [
+            "{{ticketId}}"
+          ],
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{ticketsUrl}}/{{ticketId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "PATCH",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "273fb043-f910-438b-a30b-14b79fb7a6bc",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Change ticket status (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.status).to.eql(\"IN_PROGRESS\");",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1e5badbc-52ef-4dd4-a785-a4611719ce60",
+      "name": "14 Check stored ticket",
+      "request": {
+        "url": {
+          "path": [
+            "{{ticketId}}"
+          ],
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{ticketsUrl}}/{{ticketId}}"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "85f37e7c-06f9-40f5-9471-f03a8d6b855e",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Check stored ticket (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.status).to.eql(\"IN_PROGRESS\");",
+              "    pm.expect(r.priority).to.eql(\"HIGH\");",
+              "    pm.expect(r).not.to.have.property(\"notes\");",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "7d05e253-8dfe-4497-9e6d-fd6a7df4ef0e",
+      "name": "15 Save public comment",
+      "request": {
+        "url": {
+          "path": [
+            "{{ticketId}}",
+            "comments"
+          ],
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{ticketsUrl}}/{{ticketId}}/comments"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"author\": \"Sam\",\n  \"content\": \"Checking {{runId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "b565b6e4-a200-4bd5-ae87-bbbc0311506b",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Save public comment (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(String(r.ticketId)).to.eql(v.get(\"ticketId\"));",
+              "    v.set(\"commentId\",String(r.commentId));",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "e82077fa-2ea7-4bfa-9e92-70051ee03eb4",
+      "name": "16 Read related comment",
+      "request": {
+        "url": {
+          "path": [
+            "{{ticketId}}",
+            "comments"
+          ],
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{ticketsUrl}}/{{ticketId}}/comments"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "5028f09e-8e3b-4ee8-833c-316b62ca46e1",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read related comment (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(String(r[0].commentId)).to.eql(v.get(\"commentId\"));",
+              "    pm.expect(r[0].content).to.eql(\"Checking \"+v.get(\"runId\"));",
+              " });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "03a5b8a8-f972-4232-b10b-5142957a144e",
+      "name": "17 Reject empty comment",
+      "request": {
+        "url": {
+          "path": [
+            "{{ticketId}}",
+            "comments"
+          ],
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [],
+          "variable": [],
+          "raw": "{{ticketsUrl}}/{{ticketId}}/comments"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"author\": \"Sam\",\n  \"content\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "08021f58-40cc-4e56-9077-472958271541",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject empty comment (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.errors.length).to.be.above(0);",
+              " });"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "noauth",
+    "noauth": []
+  },
+  "event": [],
+  "variable": [
+    {
+      "type": "string",
+      "value": "http://127.0.0.1:8090/api/v1/books",
+      "key": "booksUrl"
+    },
+    {
+      "type": "string",
+      "value": "http://127.0.0.1:8091/api/v1/tickets",
+      "key": "ticketsUrl"
+    },
+    {
+      "type": "string",
+      "value": "",
+      "key": "bookId"
+    },
+    {
+      "type": "string",
+      "value": "",
+      "key": "ticketId"
+    },
+    {
+      "type": "string",
+      "value": "",
+      "key": "commentId"
+    },
+    {
+      "type": "string",
+      "value": "",
+      "key": "runId"
+    }
+  ],
+  "info": {
+    "_postman_id": "29a9e0f8-ea20-4f21-b022-57d85f3b7e21",
+    "name": "Day 32 - Spring Data JPA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  }
+}

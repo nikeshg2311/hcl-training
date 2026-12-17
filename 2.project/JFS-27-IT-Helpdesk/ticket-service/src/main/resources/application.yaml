@@ -1,4 +1,14 @@
 spring:
+  datasource:
+    url: jdbc:mysql://${DAY32_HOST:127.0.0.1}:${DAY32_PORT:3306}/jfs27_it_helpdesk_day32
+    username: ${DAY32_USER}
+    password: ${DAY32_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    clean-disabled: true
   application:
     name: jfs27-ticket-service
 
