@@ -8,7 +8,8 @@ import com.hcl.jfs27.ticket.dto.CommentResponse;
 
 import com.hcl.jfs27.ticket.entity.*;
 import com.hcl.jfs27.ticket.repository.*;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
+import com.hcl.jfs27.ticket.dto.TicketBatchRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
@@ -77,28 +78,17 @@ public class TicketApiService {
     }
 
     @Transactional(readOnly = true)
-    public List<TicketResponse> getAllTickets(
-            String status, String priority, Integer page, Integer size) {
-
-        int pageIndex = page == null ? 0 : page;
-        int pageSize = size == null ? 20 : size;
-        if (pageIndex < 0 || pageSize < 1 || pageSize > 100) {
-            throw badRequest("Page must be non-negative and size must be between 1 and 100");
-        }
-
+    public Page<TicketResponse> getAllTickets(String status, String priority, Pageable paging) {
         String statusFilter = status == null
                 ? null : validateStatus(status);
 
         String priorityFilter = priority == null
                 ? null : validatePriority(priority);
 
-        if ((long) pageIndex * pageSize > Integer.MAX_VALUE) {
-            return List.of();
+        if (paging.isPaged() && paging.getOffset() > Integer.MAX_VALUE) {
+            return Page.empty(paging);
         }
-        Pageable paging = page == null && size == null
-                ? Pageable.unpaged() : PageRequest.of(pageIndex, pageSize);
-        return tickets.search(statusFilter, priorityFilter, paging)
-                .stream().map(this::toResponse).toList();
+        return tickets.search(statusFilter, priorityFilter, paging).map(this::toResponse);
     }
 
     @Transactional(readOnly = true)
@@ -107,11 +97,25 @@ public class TicketApiService {
         return toResponse(findTicket(id));
     }
 
+    // The outer transaction commits only when every change succeeds.
+    @Transactional
+    public List<TicketResponse> updateBatch(TicketBatchRequest batch) {
+        return batch.changes().stream()
+                .map(change -> updateTicket(change.id(), change.update(), change.version())).toList();
+    }
+
     // Partially update a ticket
     public TicketResponse updateTicket(
             Long id, TicketUpdateRequest request) {
 
+        return updateTicket(id, request, null);
+    }
+
+    public TicketResponse updateTicket(Long id, TicketUpdateRequest request, Long expectedVersion) {
         TicketRecord ticket = findTicket(id);
+        if (expectedVersion != null && ticket.getVersion() != expectedVersion) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Stale ticket version. Reload and retry.");
+        }
 
         if (request == null) {
             throw badRequest("Request body is required");
@@ -146,8 +150,9 @@ public class TicketApiService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "The three-day reopening window has expired.");
             }
         }
-        // JPA writes the managed entity when this transaction commits.
+        // Flush so the response includes the new version. The transaction still controls commit.
         ticket.update(newStatus, newPriority, newDescription);
+        tickets.flush();
         return toResponse(ticket);
     }
 
@@ -237,7 +242,8 @@ public class TicketApiService {
                 ticket.getStatus(),
                 ticket.getRequester().getName(),
                 "",
-                ticket.getClosedAt()
+                ticket.getClosedAt(),
+                ticket.getVersion()
         );
     }
 }

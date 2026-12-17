@@ -17,6 +17,7 @@ public record TicketResponse(
         String status,
         String createdBy,
         String assignedTo,
-        @Schema(nullable = true) LocalDateTime closedAt
+        @Schema(nullable = true) LocalDateTime closedAt,
+        long version
 ) {
 }

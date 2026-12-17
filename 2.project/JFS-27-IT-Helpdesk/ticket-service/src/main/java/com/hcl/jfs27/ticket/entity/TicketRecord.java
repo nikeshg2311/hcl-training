@@ -11,11 +11,30 @@ public class TicketRecord {
     @Column(name = "ticket_id")
     private Long id;
 
-    @ManyToOne(optional = false)
+    @Version
+    private long version;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @OneToMany(mappedBy = "ticket", fetch = FetchType.LAZY)
+    private java.util.List<TicketComment> comments = new java.util.ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "ticket_kb_article",
+            joinColumns = @JoinColumn(name = "ticket_id"),
+            inverseJoinColumns = @JoinColumn(name = "article_id"))
+    private java.util.Set<KnowledgeArticle> articles = new java.util.HashSet<>();
+
+    public long getVersion() { return version; }
+    public java.util.List<TicketComment> getComments() { return comments; }
+    public java.util.Set<KnowledgeArticle> getArticles() { return articles; }
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "requester_id")
     private Requester requester;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Category category;
 

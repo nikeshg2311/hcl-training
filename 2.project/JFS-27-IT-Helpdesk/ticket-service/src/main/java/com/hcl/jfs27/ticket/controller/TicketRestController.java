@@ -17,6 +17,7 @@ import com.hcl.jfs27.ticket.dto.CommentResponse;
 import com.hcl.jfs27.ticket.service.TicketApiService;
 
 import jakarta.validation.Valid;
+import com.hcl.jfs27.ticket.dto.TicketBatchRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -74,7 +75,7 @@ public class TicketRestController {
 
     // 2. Retrieve all tickets with optional filters
     @Operation(summary = "List tickets",
-            description = "Filter by status and priority, then page in insertion order. "
+            description = "Filter by status and priority, then sort and page. Default order is ascending ticket ID. "
                     + "Supply page or size to enable pagination. Omit both to return all matches.")
     @ApiResponse(responseCode = "200", description = "Matching tickets, possibly an empty list",
             useReturnTypeSchema = true)
@@ -105,10 +106,13 @@ public class TicketRestController {
 
             @Parameter(description = "Tickets per page, defaults to 20 when page is supplied",
                     schema = @Schema(minimum = "1", maximum = "100"))
-            @RequestParam(name = "size", required = false) Integer size) {
+            @RequestParam(name = "size", required = false) Integer size,
 
-        return ResponseEntity.ok(
-                ticketApiService.getAllTickets(status, priority, page, size));
+            @Parameter(description = "id, title, priority, status or createdAt followed by asc or desc")
+            @RequestParam(name = "sort", defaultValue = "id,asc") String sort) {
+        var results = ticketApiService.getAllTickets(status, priority, ListOptions.parse(page, size, sort));
+        return ResponseEntity.ok().header("X-Total-Count", Long.toString(results.getTotalElements()))
+                .body(results.getContent());
     }
 
     // 3. Retrieve a specific ticket
@@ -160,7 +164,7 @@ public class TicketRestController {
                     examples = @ExampleObject(value = """
                             {"status":404,"title":"Not Found","detail":"Ticket not found: 999","errors":[]}
                             """)))
-    @ApiResponse(responseCode = "409", description = "Closed ticket transition rejected",
+    @ApiResponse(responseCode = "409", description = "Closed ticket transition or stale version rejected",
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ApiProblem.class),
                     examples = @ExampleObject(value = """
@@ -180,10 +184,23 @@ public class TicketRestController {
     public ResponseEntity<TicketResponse> updateTicket(
             @Parameter(description = "Ticket ID", example = "1")
             @PathVariable("id") Long id,
+            @Parameter(description = "Version returned by GET. A stale value returns 409.")
+            @RequestParam(name = "version", required = false) Long version,
             @Valid @RequestBody TicketUpdateRequest request) {
 
         return ResponseEntity.ok(
-                ticketApiService.updateTicket(id, request));
+                ticketApiService.updateTicket(id, request, version));
+    }
+
+    @Operation(summary = "Apply versioned ticket changes in one transaction",
+            description = "Any missing ticket, invalid change or version conflict rolls back the batch.")
+    @ApiResponse(responseCode = "200", description = "Updated tickets", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Invalid changes", content = @Content)
+    @ApiResponse(responseCode = "404", description = "Unknown ticket", content = @Content)
+    @ApiResponse(responseCode = "409", description = "Version or status conflict", content = @Content)
+    @PostMapping("/batch")
+    public List<TicketResponse> updateBatch(@Valid @RequestBody TicketBatchRequest request) {
+        return ticketApiService.updateBatch(request);
     }
 
     // 5. Add a public comment to a ticket

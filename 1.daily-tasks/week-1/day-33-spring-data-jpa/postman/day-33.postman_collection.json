@@ -1,0 +1,1056 @@
+{
+  "info": {
+    "name": "Day 33 - Spring Data JPA Part 2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b0d9441c-c813-4160-a839-c116f775c13d"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "booksUrl",
+      "value": "http://127.0.0.1:8090/api/v1/books",
+      "type": "string"
+    },
+    {
+      "key": "ticketsUrl",
+      "value": "http://127.0.0.1:8091/api/v1/tickets",
+      "type": "string"
+    },
+    {
+      "key": "runId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookVersion",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketVersion",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Create book A",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{booksUrl}}",
+          "host": [
+            "{{booksUrl}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"A {{runId}}\",\n  \"author\": \"Day33 {{runId}}\",\n  \"price\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"runId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create book A (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.version).to.eql(0);",
+              "    v.set(\"bookA\", String(r.id));",
+              "    v.set(\"bookVersion\",String(r.version));",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "02 Create book B",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{booksUrl}}",
+          "host": [
+            "{{booksUrl}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"B {{runId}}\",\n  \"author\": \"Day33 {{runId}}\",\n  \"price\": 200\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create book B (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.version).to.eql(0);",
+              "    v.set(\"bookB\", String(r.id));",
+              "    v.set(\"bookVersion\",String(r.version));",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "03 Fetch sorted author page 0",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{booksUrl}}?author={{runId}}&sort=price,desc&page=0&size=1",
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [
+            {
+              "key": "author",
+              "value": "{{runId}}"
+            },
+            {
+              "key": "sort",
+              "value": "price,desc"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "1"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Fetch sorted author page 0 (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(pm.response.headers.get(\"X-Total-Count\")).to.eql(\"2\");",
+              "    pm.expect(r.length).to.eql(1);",
+              "    pm.expect(String(r[0].id)).to.eql(v.get(\"bookB\"));",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "04 Fetch sorted author page 1",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{booksUrl}}?author={{runId}}&sort=price,desc&page=1&size=1",
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [
+            {
+              "key": "author",
+              "value": "{{runId}}"
+            },
+            {
+              "key": "sort",
+              "value": "price,desc"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "size",
+              "value": "1"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Fetch sorted author page 1 (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(pm.response.headers.get(\"X-Total-Count\")).to.eql(\"2\");",
+              "    pm.expect(r.length).to.eql(1);",
+              "    pm.expect(String(r[0].id)).to.eql(v.get(\"bookA\"));",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "05 Reject unknown book sort",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{booksUrl}}?sort=secret,asc",
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "secret,asc"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject unknown book sort (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.status).to.eql(400);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "06 Borrow B",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{booksUrl}}/borrow",
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "path": [
+            "borrow"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Sam\",\n  \"books\": [\n    {\n      \"id\": {{bookB}},\n      \"version\": {{bookVersion}}\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Borrow B (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r[0].borrower).to.eql(\"Sam\");",
+              "    pm.expect(r[0].version).to.eql(1);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "07 Reject stale B",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{booksUrl}}/borrow",
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "path": [
+            "borrow"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Sam\",\n  \"books\": [\n    {\n      \"id\": {{bookB}},\n      \"version\": {{bookVersion}}\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject stale B (409)\", function () {",
+              "    pm.response.to.have.status(409);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.detail).to.match(/stale/i);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "08 Rollback A when B already borrowed",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{booksUrl}}/borrow",
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "path": [
+            "borrow"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Sam\",\n  \"books\": [\n    {\n      \"id\": {{bookA}},\n      \"version\": {{bookVersion}}\n    },\n    {\n      \"id\": {{bookB}},\n      \"version\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Rollback A when B already borrowed (409)\", function () {",
+              "    pm.response.to.have.status(409);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.detail).to.match(/already borrowed/i);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "09 Verify A unchanged",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{booksUrl}}/{{bookA}}",
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "path": [
+            "{{bookA}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Verify A unchanged (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.borrower).to.eql(null);",
+              "    pm.expect(r.version).to.eql(0);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "10 Reject empty loan",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{booksUrl}}/borrow",
+          "host": [
+            "{{booksUrl}}"
+          ],
+          "path": [
+            "borrow"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Sam\",\n  \"books\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject empty loan (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.status).to.eql(400);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "11 Create ticket A",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{ticketsUrl}}",
+          "host": [
+            "{{ticketsUrl}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"A {{runId}}\",\n  \"description\": \"Offline\",\n  \"category\": \"Network\",\n  \"priority\": \"HIGH\",\n  \"createdBy\": \"Sam\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create ticket A (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.version).to.eql(0);",
+              "    v.set(\"ticketA\",String(r.ticketId));",
+              "    v.set(\"ticketVersion\",String(r.version));",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "12 Create ticket B",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{ticketsUrl}}",
+          "host": [
+            "{{ticketsUrl}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"B {{runId}}\",\n  \"description\": \"Offline\",\n  \"category\": \"Network\",\n  \"priority\": \"HIGH\",\n  \"createdBy\": \"Sam\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create ticket B (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.version).to.eql(0);",
+              "    v.set(\"ticketB\",String(r.ticketId));",
+              "    v.set(\"ticketVersion\",String(r.version));",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "13 Filter and sort newest tickets",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{ticketsUrl}}?priority=HIGH&page=0&size=2&sort=id,desc",
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [
+            {
+              "key": "priority",
+              "value": "HIGH"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            },
+            {
+              "key": "sort",
+              "value": "id,desc"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Filter and sort newest tickets (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.length).to.eql(2);",
+              "    pm.expect(r[0].ticketId).to.be.above(r[1].ticketId);",
+              "    pm.expect(r.every(x=>x.priority===\"HIGH\")).to.eql(true);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "14 Reject invalid ticket sort",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{ticketsUrl}}?sort=title,wrong",
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "title,wrong"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject invalid ticket sort (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.status).to.eql(400);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "15 Apply versioned ticket change",
+      "request": {
+        "method": "PATCH",
+        "url": {
+          "raw": "{{ticketsUrl}}/{{ticketB}}?version={{ticketVersion}}",
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "path": [
+            "{{ticketB}}"
+          ],
+          "query": [
+            {
+              "key": "version",
+              "value": "{{ticketVersion}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Apply versioned ticket change (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.version).to.eql(1);",
+              "    pm.expect(r.status).to.eql(\"IN_PROGRESS\");",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "16 Rollback A on stale ticket B",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{ticketsUrl}}/batch",
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "path": [
+            "batch"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"changes\": [\n    {\n      \"id\": {{ticketA}},\n      \"version\": {{ticketVersion}},\n      \"update\": {\n        \"priority\": \"LOW\"\n      }\n    },\n    {\n      \"id\": {{ticketB}},\n      \"version\": {{ticketVersion}},\n      \"update\": {\n        \"priority\": \"LOW\"\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Rollback A on stale ticket B (409)\", function () {",
+              "    pm.response.to.have.status(409);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.detail).to.match(/stale/i);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "17 Verify ticket A unchanged",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{ticketsUrl}}/{{ticketA}}",
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "path": [
+            "{{ticketA}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Verify ticket A unchanged (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.priority).to.eql(\"HIGH\");",
+              "    pm.expect(r.version).to.eql(0);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "18 Reject stale ticket PATCH",
+      "request": {
+        "method": "PATCH",
+        "url": {
+          "raw": "{{ticketsUrl}}/{{ticketB}}?version={{ticketVersion}}",
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "path": [
+            "{{ticketB}}"
+          ],
+          "query": [
+            {
+              "key": "version",
+              "value": "{{ticketVersion}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"priority\": \"LOW\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject stale ticket PATCH (409)\", function () {",
+              "    pm.response.to.have.status(409);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.detail).to.match(/stale/i);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "19 Apply both changes together",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{ticketsUrl}}/batch",
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "path": [
+            "batch"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"changes\": [\n    {\n      \"id\": {{ticketA}},\n      \"version\": 0,\n      \"update\": {\n        \"priority\": \"MEDIUM\"\n      }\n    },\n    {\n      \"id\": {{ticketB}},\n      \"version\": 1,\n      \"update\": {\n        \"priority\": \"MEDIUM\"\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Apply both changes together (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.map(x=>x.version)).to.eql([1,2]);",
+              "    pm.expect(r.every(x=>x.priority===\"MEDIUM\")).to.eql(true);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "20 Verify committed ticket B",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{ticketsUrl}}/{{ticketB}}",
+          "host": [
+            "{{ticketsUrl}}"
+          ],
+          "path": [
+            "{{ticketB}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/problem+json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Verify committed ticket B (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const r = pm.response.json();",
+              "    const v = pm.collectionVariables;",
+              "    pm.expect(r.priority).to.eql(\"MEDIUM\");",
+              "    pm.expect(r.status).to.eql(\"IN_PROGRESS\");",
+              "    pm.expect(r.version).to.eql(2);",
+              " });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}

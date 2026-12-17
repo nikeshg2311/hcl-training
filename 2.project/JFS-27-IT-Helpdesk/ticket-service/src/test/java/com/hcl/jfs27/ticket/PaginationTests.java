@@ -35,6 +35,8 @@ class PaginationTests {
                     i % 2 == 0 ? "HIGH" : "LOW", "Sam"));
         }
         mvc.perform(get(API)).andExpect(jsonPath("$.length()").value(21));
+        mvc.perform(get(API + "?sort=id,desc&size=2")).andExpect(header().string("X-Total-Count", "21"))
+                .andExpect(jsonPath("$[0].title").value("Ticket 20"));
         mvc.perform(get(API + "?size=2")).andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].title").value("Ticket 0"));
         mvc.perform(get(API + "?page=1")).andExpect(jsonPath("$.length()").value(1))
@@ -47,7 +49,7 @@ class PaginationTests {
 
     @Test
     void rejectsInvalidPagination() throws Exception {
-        for (String query : new String[]{"page=-1", "size=0", "size=101", "page=abc"}) {
+        for (String query : new String[]{"page=-1", "size=0", "size=101", "page=abc", "sort=secret", "sort=id,wrong"}) {
             mvc.perform(get(API + "?" + query)).andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.status").value(400));
         }

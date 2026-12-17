@@ -1,0 +1,83 @@
+newman
+
+Day 33 - Spring Data JPA Part 2
+
+Root 01 Create book A
+  POST http://127.0.0.1:8090/api/v1/books [201 Created, 361B, 1259ms]
+
+Root 02 Create book B
+  POST http://127.0.0.1:8090/api/v1/books [201 Created, 361B, 64ms]
+
+Root 03 Fetch sorted author page 0
+  GET http://127.0.0.1:8090/api/v1/books?author=5e0bc5f1-d2c4-4fb5-9686-fcd8ef2bc1b5&sort=price,desc&page=0&size=1 [200 OK, 349B, 159ms]
+
+Root 04 Fetch sorted author page 1
+  GET http://127.0.0.1:8090/api/v1/books?author=5e0bc5f1-d2c4-4fb5-9686-fcd8ef2bc1b5&sort=price,desc&page=1&size=1 [200 OK, 349B, 36ms]
+
+Root 05 Reject unknown book sort
+  GET http://127.0.0.1:8090/api/v1/books?sort=secret,asc [400 Bad Request, 306B, 16ms]
+
+Root 06 Borrow B
+  POST http://127.0.0.1:8090/api/v1/books/borrow [200 OK, 325B, 113ms]
+
+Root 07 Reject stale B
+  POST http://127.0.0.1:8090/api/v1/books/borrow [409 Conflict, 272B, 36ms]
+
+Root 08 Rollback A when B already borrowed
+  POST http://127.0.0.1:8090/api/v1/books/borrow [409 Conflict, 256B, 37ms]
+
+Root 09 Verify A unchanged
+  GET http://127.0.0.1:8090/api/v1/books/7 [200 OK, 329B, 29ms]
+
+Root 10 Reject empty loan
+  POST http://127.0.0.1:8090/api/v1/books/borrow [400 Bad Request, 284B, 14ms]
+
+Root 11 Create ticket A
+  POST http://127.0.0.1:8091/api/v1/tickets [201 Created, 402B, 1524ms]
+
+Root 12 Create ticket B
+  POST http://127.0.0.1:8091/api/v1/tickets [201 Created, 402B, 69ms]
+
+Root 13 Filter and sort newest tickets
+  GET http://127.0.0.1:8091/api/v1/tickets?priority=HIGH&page=0&size=2&sort=id,desc [200 OK, 593B, 157ms]
+
+Root 14 Reject invalid ticket sort
+  GET http://127.0.0.1:8091/api/v1/tickets?sort=title,wrong [400 Bad Request, 306B, 13ms]
+
+Root 15 Apply versioned ticket change
+  PATCH http://127.0.0.1:8091/api/v1/tickets/5?version=0 [200 OK, 375B, 114ms]
+
+Root 16 Rollback A on stale ticket B
+  POST http://127.0.0.1:8091/api/v1/tickets/batch [409 Conflict, 274B, 131ms]
+
+Root 17 Verify ticket A unchanged
+  GET http://127.0.0.1:8091/api/v1/tickets/4 [200 OK, 368B, 28ms]
+
+Root 18 Reject stale ticket PATCH
+  PATCH http://127.0.0.1:8091/api/v1/tickets/5?version=0 [409 Conflict, 274B, 23ms]
+
+Root 19 Apply both changes together
+  POST http://127.0.0.1:8091/api/v1/tickets/batch [200 OK, 579B, 52ms]
+
+Root 20 Verify committed ticket B
+  GET http://127.0.0.1:8091/api/v1/tickets/5 [200 OK, 377B, 27ms]
+
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  20 |                  0 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  20 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  20 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 7.2s                                           |
+----------------------------------------------------------------------
+| total data received: 3.67kB (approx)                               |
+----------------------------------------------------------------------
+| average response time: 195ms [min: 13ms, max: 1524ms, s.d.: 403ms] |
+----------------------------------------------------------------------

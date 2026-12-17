@@ -41,6 +41,11 @@ public class ApiExceptionHandler {
                 List.of(new FieldError(ex.getName(), "Invalid value for this parameter")));
     }
 
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    ResponseEntity<ProblemDetail> concurrentEdit() {
+        return problem(HttpStatus.CONFLICT, "Record changed. Reload and retry.", List.of());
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<ProblemDetail> serviceError(ResponseStatusException ex) {
         String reason = ex.getReason();
