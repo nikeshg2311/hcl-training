@@ -1,0 +1,46 @@
+45 requests, 57 assertions, 0 failures
+Wrong password | HTTP 401
+Missing bearer | HTTP 401
+Login employee | HTTP 200
+Login employee2 | HTTP 200
+Login agent | HTTP 200
+Login agent2 | HTTP 200
+Login admin | HTTP 200
+Login team_lead | HTTP 200
+Read employee identity | HTTP 200
+Reject changed signature | HTTP 401
+Reject changed signature on tickets | HTTP 401
+Refresh credential cannot act as bearer | HTTP 401
+Access JWT cannot refresh | HTTP 401
+Submit using verified identity | HTTP 201
+Read own ticket | HTTP 200
+No other employee ticket | HTTP 403
+No employee queue | HTTP 403
+No status escalation | HTTP 403
+No cross-owner comment | HTTP 403
+No cross-owner history | HTTP 403
+Owner comment | HTTP 201
+Owner history | HTTP 200
+Agent can work ticket | HTTP 200
+Lead summary | HTTP 200
+Agent cannot read config | HTTP 403
+Admin config | HTTP 200
+Agent creates own draft | HTTP 201
+Reject forged author | HTTP 403
+Author can read | HTTP 200
+Other author cannot list drafts | HTTP 403
+Other author cannot read | HTTP 403
+Other author cannot edit | HTTP 403
+Other author cannot publish | HTTP 403
+Other author cannot delete | HTTP 403
+Draft survived denied writes | HTTP 200
+Refresh login | HTTP 200
+Reject reused refresh | HTTP 401
+Use renewed access | HTTP 200
+Logout | HTTP 204
+Reject renewed access after logout | HTTP 401
+Reject original access after logout | HTTP 401
+Reject refresh after logout | HTTP 401
+Other session remains valid | HTTP 200
+Logout author | HTTP 204
+Knowledge base rejects revoked JWT | HTTP 401

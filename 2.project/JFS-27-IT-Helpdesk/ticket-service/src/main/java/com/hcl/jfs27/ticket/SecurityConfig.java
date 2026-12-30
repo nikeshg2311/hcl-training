@@ -1,57 +1,45 @@
 package com.hcl.jfs27.ticket;
 
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
+import com.hcl.jfs27.client.JwtFilter;
+import com.hcl.jfs27.ticket.repository.TicketRecordRepository;
 import org.springframework.context.annotation.*;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.authorization.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.web.*;
-import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import static org.springframework.http.HttpMethod.*;
 
 @Configuration
-@EnableMethodSecurity
 class SecurityConfig {
     @Bean
-    SecurityFilterChain api(HttpSecurity http, HelpdeskAuthentication provider) throws Exception {
-        AuthenticationEntryPoint login = (req, res, ex) -> {
-            res.setHeader("WWW-Authenticate", "Basic realm=\"Tickets\"");
-            problem(res, 401, "Unauthorized");
+    SecurityFilterChain api(HttpSecurity http, TicketRecordRepository tickets) throws Exception {
+        AuthorizationManager<RequestAuthorizationContext> conversation = (auth, ctx) -> {
+            var user = auth.get();
+            boolean staff = user.getAuthorities().stream().anyMatch(a -> switch (a.getAuthority()) {
+                case "ROLE_AGENT", "ROLE_TEAM_LEAD", "ROLE_ADMIN" -> true;
+                default -> false;
+            });
+            if (staff) return new AuthorizationDecision(true);
+            if (user.getAuthorities().stream().noneMatch(a -> "ROLE_EMPLOYEE".equals(a.getAuthority())))
+                return new AuthorizationDecision(false);
+            try {
+                long id = Long.parseLong(ctx.getVariables().get("id"));
+                return new AuthorizationDecision(tickets.existsByIdAndOwnerUsername(id, user.getName()));
+            } catch (NumberFormatException invalid) {
+                return new AuthorizationDecision(false);
+            }
         };
-        return http
-                .authenticationProvider(provider)
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .requestCache(cache -> cache.disable())
-                .httpBasic(b -> b.authenticationEntryPoint(login))
-                .exceptionHandling(e -> e.authenticationEntryPoint(login)
-                        .accessDeniedHandler((req, res, ex) -> problem(res, 403, "Forbidden")))
-                .authorizeHttpRequests(a -> a
-                        .requestMatchers(GET, "/api/csrf", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(GET, "/api/tickets/welcome").authenticated()
-                        .requestMatchers(GET, "/api/tickets/config").hasRole("ADMIN")
-                        .requestMatchers(GET, "/api/tickets/summary").hasAnyRole("TEAM_LEAD", "ADMIN")
-                        .requestMatchers(POST, "/api/v1/tickets").authenticated()
-                        .requestMatchers(POST, "/api/v1/tickets/batch").hasAnyRole("TEAM_LEAD", "ADMIN")
-                        .requestMatchers(GET, "/api/v1/tickets", "/api/v1/tickets/**").hasAnyRole("AGENT", "TEAM_LEAD", "ADMIN")
-                        .requestMatchers(POST, "/api/v1/tickets/*/comments").hasAnyRole("AGENT", "TEAM_LEAD", "ADMIN")
-                        .requestMatchers(PATCH, "/api/v1/tickets/*").hasAnyRole("AGENT", "TEAM_LEAD", "ADMIN")
-                        .anyRequest().denyAll())
-                .build();
-    }
-
-    private static void problem(HttpServletResponse response, int code, String title) throws IOException {
-        response.setStatus(code);
-        response.setContentType("application/json");
-        response.getWriter().printf("{\"status\":%d,\"error\":\"%s\"}", code, title);
-    }
-}
-
-@RestController
-class CsrfController {
-    @GetMapping("/api/csrf")
-    CsrfToken csrf(CsrfToken token) {
-        return token;
+        return JwtFilter.configure(http).authorizeHttpRequests(a -> a
+                .requestMatchers(GET, "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                .requestMatchers(GET, "/api/tickets/welcome").authenticated()
+                .requestMatchers(GET, "/api/tickets/config").hasRole("ADMIN")
+                .requestMatchers(GET, "/api/tickets/summary").hasAnyRole("TEAM_LEAD", "ADMIN")
+                .requestMatchers(POST, "/api/v1/tickets").authenticated()
+                .requestMatchers(POST, "/api/v1/tickets/batch").hasAnyRole("TEAM_LEAD", "ADMIN")
+                .requestMatchers(GET, "/api/v1/tickets").hasAnyRole("AGENT", "TEAM_LEAD", "ADMIN")
+                .requestMatchers(GET, "/api/v1/tickets/{id}", "/api/v1/tickets/{id}/comments").access(conversation)
+                .requestMatchers(POST, "/api/v1/tickets/{id}/comments").access(conversation)
+                .requestMatchers(PATCH, "/api/v1/tickets/{id}").hasAnyRole("AGENT", "TEAM_LEAD", "ADMIN")
+                .anyRequest().denyAll()).build();
     }
 }

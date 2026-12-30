@@ -7,6 +7,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 
 public interface TicketRecordRepository extends JpaRepository<TicketRecord, Long> {
+    boolean existsByIdAndOwnerUsername(long id, String ownerUsername);
+
     interface TicketCount {
         String getStatus();
         String getPriority();

@@ -64,7 +64,7 @@ public class TicketRestController {
 
         TicketResponse response =
                 ticketApiService.createTicket(new TicketCreateRequest(request.title(), request.description(),
-                        request.category(), request.priority(), principal.getName()));
+                        request.category(), request.priority(), principal.getName()), principal.getName());
 
         URI location = URI.create(
                 "/api/v1/tickets/" + response.ticketId());

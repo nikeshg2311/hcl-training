@@ -34,11 +34,11 @@ class Accounts {
                     throw new IllegalStateException("Demo accounts require an in-memory database");
                 }
             }
-            for (String role : new String[]{"EMPLOYEE", "AGENT", "TEAM_LEAD", "ADMIN"}) {
+            for (String role : new String[]{"EMPLOYEE", "AGENT", "TEAM_LEAD", "ADMIN", "EMPLOYEE2", "AGENT2"}) {
                 String password = env.getRequiredProperty("DAY37_" + role + "_PASSWORD");
                 if (password.isBlank()) throw new IllegalArgumentException("Empty demo password");
                 db.update("insert into helpdesk_account (username, password_hash, role) values (?, ?, ?)",
-                        role.toLowerCase(java.util.Locale.ROOT), encoder.encode(password), role);
+                        role.toLowerCase(java.util.Locale.ROOT), encoder.encode(password), role.replace("2", ""));
             }
         };
     }

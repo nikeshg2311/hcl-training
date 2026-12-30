@@ -41,6 +41,10 @@ public class TicketRecord {
     private Long groupId;
     private Long policyId;
     private String title;
+    @Column(updatable = false)
+    private String ownerUsername;
+
+    public void setOwnerUsername(String ownerUsername) { this.ownerUsername = ownerUsername; }
     @Column(columnDefinition = "TEXT")
     private String description;
     private String priority;

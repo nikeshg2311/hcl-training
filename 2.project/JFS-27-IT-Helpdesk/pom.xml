@@ -41,6 +41,7 @@
 
     <modules>
         <module>auth-service</module>
+        <module>auth-client</module>
         <module>ticket-service</module>
         <module>kb-service</module>
         <module>report-service</module>

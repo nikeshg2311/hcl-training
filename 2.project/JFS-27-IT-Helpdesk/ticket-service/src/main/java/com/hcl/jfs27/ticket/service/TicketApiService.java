@@ -52,6 +52,10 @@ public class TicketApiService {
     // Create a new ticket
     public TicketResponse createTicket(
             TicketCreateRequest request) {
+        return createTicket(request, null);
+    }
+
+    public TicketResponse createTicket(TicketCreateRequest request, String verifiedOwner) {
 
         if (request == null) {
             throw badRequest("Request body is required");
@@ -74,6 +78,7 @@ public class TicketApiService {
                 .orElseGet(() -> categories.save(new Category(category)));
         TicketRecord ticket = new TicketRecord(contact(createdBy), type, tickets.defaultGroupId(),
                 tickets.defaultPolicyId(), title, description, priority);
+        ticket.setOwnerUsername(verifiedOwner);
         return toResponse(tickets.save(ticket));
     }
 

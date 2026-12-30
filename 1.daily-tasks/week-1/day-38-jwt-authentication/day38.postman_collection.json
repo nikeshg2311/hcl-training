@@ -1,0 +1,1228 @@
+{
+  "info": {
+    "name": "Day 38 JWT and ownership",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Wrong password",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"employee\",\"password\":\"invalid\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing bearer",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login employee",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"employee\",\"password\":\"{{DAY37_EMPLOYEE_PASSWORD}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().expiresIn).to.eql(300); pm.expect(pm.response.json().accessToken.split(\".\")).to.have.lengthOf(3);});",
+              "pm.variables.set(\"employee\",pm.response.json().accessToken);",
+              "pm.variables.set(\"employeeRefresh\",pm.response.json().refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login employee2",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"employee2\",\"password\":\"{{DAY37_EMPLOYEE2_PASSWORD}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().expiresIn).to.eql(300); pm.expect(pm.response.json().accessToken.split(\".\")).to.have.lengthOf(3);});",
+              "pm.variables.set(\"employee2\",pm.response.json().accessToken);",
+              "pm.variables.set(\"employee2Refresh\",pm.response.json().refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login agent",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"agent\",\"password\":\"{{DAY37_AGENT_PASSWORD}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().expiresIn).to.eql(300); pm.expect(pm.response.json().accessToken.split(\".\")).to.have.lengthOf(3);});",
+              "pm.variables.set(\"agent\",pm.response.json().accessToken);",
+              "pm.variables.set(\"agentRefresh\",pm.response.json().refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login agent2",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"agent2\",\"password\":\"{{DAY37_AGENT2_PASSWORD}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().expiresIn).to.eql(300); pm.expect(pm.response.json().accessToken.split(\".\")).to.have.lengthOf(3);});",
+              "pm.variables.set(\"agent2\",pm.response.json().accessToken);",
+              "pm.variables.set(\"agent2Refresh\",pm.response.json().refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login admin",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"admin\",\"password\":\"{{DAY37_ADMIN_PASSWORD}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().expiresIn).to.eql(300); pm.expect(pm.response.json().accessToken.split(\".\")).to.have.lengthOf(3);});",
+              "pm.variables.set(\"admin\",pm.response.json().accessToken);",
+              "pm.variables.set(\"adminRefresh\",pm.response.json().refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login team_lead",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"team_lead\",\"password\":\"{{DAY37_TEAM_LEAD_PASSWORD}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().expiresIn).to.eql(300); pm.expect(pm.response.json().accessToken.split(\".\")).to.have.lengthOf(3);});",
+              "pm.variables.set(\"team_lead\",pm.response.json().accessToken);",
+              "pm.variables.set(\"team_leadRefresh\",pm.response.json().refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read employee identity",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().role).to.eql(\"EMPLOYEE\");});",
+              "const pieces=pm.variables.get(\"employee\").split(\".\"); pieces[2]=(pieces[2][0]===\"A\"?\"B\":\"A\")+pieces[2].slice(1); pm.variables.set(\"changed\",pieces.join(\".\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject changed signature",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{changed}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject changed signature on tickets",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{changed}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh credential cannot act as bearer",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employeeRefresh}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Access JWT cannot refresh",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{employee}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submit using verified identity",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Router\",\"description\":\"Offline\",\"category\":\"Network\",\"priority\":\"HIGH\",\"createdBy\":\"employee2\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.variables.set(\"ticket\",pm.response.json().ticketId);",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().createdBy).to.eql(\"employee\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read own ticket",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No other employee ticket",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee2}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No employee queue",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No status escalation",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"CLOSED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No cross-owner comment",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}/comments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee2}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"author\":\"employee\",\"content\":\"Test\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No cross-owner history",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}/comments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee2}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Owner comment",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}/comments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"author\":\"admin\",\"content\":\"Still down\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().author).to.eql(\"employee\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Owner history",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}/comments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json()).to.have.lengthOf(1);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agent can work ticket",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"IN_PROGRESS\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lead summary",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/summary",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{team_lead}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agent cannot read config",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/config",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin config",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/config",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agent creates own draft",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8083/api/articles",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"authorId\":1,\"title\":\"Router\",\"content\":\"Check power\",\"status\":\"DRAFT\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.variables.set(\"article\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject forged author",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8083/api/articles",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent2}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"authorId\":1,\"title\":\"Router\",\"content\":\"Check power\",\"status\":\"DRAFT\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Author can read",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8083/api/articles/{{article}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other author cannot list drafts",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8083/api/articles",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent2}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other author cannot read",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8083/api/articles/{{article}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent2}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other author cannot edit",
+      "request": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:8083/api/articles/{{article}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent2}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Wrong\",\"content\":\"Wrong\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other author cannot publish",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8083/api/articles/{{article}}/status",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent2}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"PUBLISHED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other author cannot delete",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:8083/api/articles/{{article}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent2}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Draft survived denied writes",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8083/api/articles/{{article}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().status).to.eql(\"DRAFT\");pm.expect(pm.response.json().title).to.eql(\"Router\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh login",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{employeeRefresh}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\",()=>{pm.expect(pm.response.json().expiresIn).to.eql(300); pm.expect(pm.response.json().accessToken.split(\".\")).to.have.lengthOf(3);});",
+              "pm.variables.set(\"rotated\",pm.response.json().accessToken);",
+              "pm.variables.set(\"rotatedRefresh\",pm.response.json().refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject reused refresh",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{employeeRefresh}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Use renewed access",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rotated}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/logout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rotated}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject renewed access after logout",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{ticket}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rotated}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject original access after logout",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject refresh after logout",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{rotatedRefresh}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other session remains valid",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{employee2}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout author",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8082/auth/logout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Knowledge base rejects revoked JWT",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8083/api/articles/{{article}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,38 +1,80 @@
 package com.hcl.jfs27.auth;
 
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.List;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
 import org.springframework.context.annotation.*;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.authentication.*;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.web.*;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.*;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.web.SecurityFilterChain;
 import static org.springframework.http.HttpMethod.*;
 
 @Configuration
-@EnableMethodSecurity
 class SecurityConfig {
+    static final String ISSUER = "urn:jfs27:auth";
+    static final String AUDIENCE = "jfs27-helpdesk";
+
     @Bean
-    SecurityFilterChain api(HttpSecurity http) throws Exception {
-        AuthenticationEntryPoint login = (req, res, ex) -> {
-            res.setHeader("WWW-Authenticate", "Basic realm=\"Helpdesk\"");
-            problem(res, 401, "Unauthorized");
-        };
-        return http
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .requestCache(cache -> cache.disable())
-                .httpBasic(b -> b.authenticationEntryPoint(login))
-                .exceptionHandling(e -> e.authenticationEntryPoint(login)
-                        .accessDeniedHandler((req, res, ex) -> problem(res, 403, "Forbidden")))
-                .authorizeHttpRequests(a -> a
-                        .requestMatchers(GET, "/api/auth/me").hasAnyRole("EMPLOYEE", "AGENT", "TEAM_LEAD", "ADMIN")
-                        .anyRequest().denyAll())
-                .build();
+    Clock clock() { return Clock.systemUTC(); }
+
+    @Bean
+    AuthenticationManager authentication(UserDetailsService users, PasswordEncoder encoder) {
+        var provider = new DaoAuthenticationProvider(users);
+        provider.setPasswordEncoder(encoder);
+        return new ProviderManager(provider);
     }
 
-    private static void problem(HttpServletResponse response, int code, String title) throws IOException {
-        response.setStatus(code);
-        response.setContentType("application/json");
-        response.getWriter().printf("{\"status\":%d,\"error\":\"%s\"}", code, title);
+    @Bean
+    SecretKey key() throws Exception {
+        var generator = KeyGenerator.getInstance("HmacSHA256");
+        generator.init(256);
+        return generator.generateKey();
+    }
+
+    @Bean
+    JwtEncoder encoder(SecretKey key) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(key));
+    }
+
+    @Bean
+    JwtDecoder decoder(SecretKey key, Tokens tokens, Clock clock) {
+        var decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        var time = new JwtTimestampValidator(Duration.ZERO);
+        time.setClock(clock);
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(time,
+                new JwtIssuerValidator(ISSUER),
+                new JwtClaimValidator<List<String>>("aud", aud -> aud != null && aud.contains(AUDIENCE)),
+                jwt -> tokens.active(jwt) ? OAuth2TokenValidatorResult.success() :
+                        OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"))));
+        return decoder;
+    }
+
+    @Bean
+    SecurityFilterChain security(HttpSecurity http) throws Exception {
+        return http.csrf(c -> c.disable())
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(a -> a
+                        .requestMatchers(POST, "/auth/login", "/auth/refresh").permitAll()
+                        .requestMatchers(POST, "/auth/logout").authenticated()
+                        .requestMatchers(GET, "/api/auth/me").authenticated()
+                        .anyRequest().denyAll())
+                .oauth2ResourceServer(o -> o.jwt(org.springframework.security.config.Customizer.withDefaults())
+                        .authenticationEntryPoint((req, res, ex) -> {
+                            res.setStatus(401);
+                            res.setHeader("WWW-Authenticate", "Bearer");
+                            res.setContentType("application/json");
+                            res.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\"}");
+                        }))
+                .build();
     }
 }

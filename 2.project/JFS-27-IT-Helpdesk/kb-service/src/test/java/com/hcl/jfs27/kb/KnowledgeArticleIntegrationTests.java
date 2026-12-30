@@ -33,8 +33,17 @@ class KnowledgeArticleIntegrationTests {
 
     private MockMvc mvc;
 
+    @org.junit.jupiter.api.AfterEach
+    void clearIdentity() {
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
+
     @BeforeEach
     void setUp() {
+        // Controller regression fixtures exercise the privileged editorial workflow.
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(
+                        "editor", null, java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"))));
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
         jdbcTemplate.update("DELETE FROM ticket_kb_article");
         jdbcTemplate.update("DELETE FROM kb_article");

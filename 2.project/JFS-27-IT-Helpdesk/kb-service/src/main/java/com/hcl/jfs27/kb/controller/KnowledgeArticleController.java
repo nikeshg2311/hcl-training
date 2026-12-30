@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.Set;
 
 @RestController
@@ -41,6 +42,7 @@ public class KnowledgeArticleController {
         this.service = service;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','TEAM_LEAD') or @ownership.author(authentication.name, #p0.authorId())")
     @PostMapping
     public ResponseEntity<ArticleResponse> create(@Valid @RequestBody ArticleCreateRequest request) {
         ArticleResponse response = service.create(request);
@@ -55,23 +57,27 @@ public class KnowledgeArticleController {
         return service.findAll(PageRequest.of(page, size, parseSort(sort)));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','TEAM_LEAD') or @ownership.article(authentication.name, #p0)")
     @GetMapping("/{id}")
     public ArticleResponse findById(@PathVariable("id") @Positive Long id) {
         return service.findById(id);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','TEAM_LEAD') or @ownership.article(authentication.name, #p0)")
     @PutMapping("/{id}")
     public ArticleResponse update(@PathVariable("id") @Positive Long id,
                                   @Valid @RequestBody ArticleUpdateRequest request) {
         return service.update(id, request);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','TEAM_LEAD') or @ownership.article(authentication.name, #p0)")
     @PatchMapping("/{id}/status")
     public ArticleResponse updateStatus(@PathVariable("id") @Positive Long id,
                                         @Valid @RequestBody ArticleStatusRequest request) {
         return service.updateStatus(id, request);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','TEAM_LEAD') or @ownership.article(authentication.name, #p0)")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable("id") @Positive Long id) {
         service.delete(id);
