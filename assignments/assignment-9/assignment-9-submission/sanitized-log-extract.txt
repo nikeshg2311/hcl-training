@@ -1,0 +1,6 @@
+2026-12-30T08:52:47.155+05:30 INFO requestId=none GradeApplication - Grade API ready
+2026-12-30T08:52:47.809+05:30 INFO requestId=75d865fd-fc5a-4e30-af18-06bae70ae2db RequestLogFilter - Request completed status=200 durationMs=134
+2026-12-30T08:52:47.830+05:30 WARN requestId=cf6d0ed5-c754-4f38-84ff-9f57d6f4f8e6 GradeController - Grade lookup rejected reason=invalid_student_id
+2026-12-30T08:52:47.832+05:30 INFO requestId=cf6d0ed5-c754-4f38-84ff-9f57d6f4f8e6 RequestLogFilter - Request completed status=400 durationMs=1
+2026-12-30T08:52:47.838+05:30 ERROR requestId=36fe6db4-2a4c-4755-919d-80099b01844d GradeController - Grade lookup failed exceptionType=IllegalStateException
+2026-12-30T08:52:47.838+05:30 INFO requestId=36fe6db4-2a4c-4755-919d-80099b01844d RequestLogFilter - Request completed status=500 durationMs=1
