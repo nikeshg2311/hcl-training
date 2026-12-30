@@ -5,8 +5,7 @@ import org.springframework.stereotype.Service;
 import com.hcl.jfs27.ticket.config.TicketProperties;
 
 import com.hcl.jfs27.ticket.repository.TicketRecordRepository;
-import com.hcl.jfs27.ticket.entity.TicketRecord;
-import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -44,16 +43,23 @@ public class TicketOverviewService {
         return config;
     }
 
+    @Transactional(readOnly = true)
     public Map<String, Object> getTicketSummary() {
 
         Map<String, Object> summary = new LinkedHashMap<>();
 
-        var records = tickets.findAll();
-        summary.put("totalTickets", records.size());
-        summary.put("ticketsByStatus", records.stream().collect(
-                Collectors.groupingBy(TicketRecord::getStatus, Collectors.counting())));
-        summary.put("ticketsByPriority", records.stream().collect(
-                Collectors.groupingBy(TicketRecord::getPriority, Collectors.counting())));
+        Map<String, Long> byStatus = new LinkedHashMap<>();
+        Map<String, Long> byPriority = new LinkedHashMap<>();
+        long total = 0;
+        for (var row : tickets.countByStatusAndPriority()) {
+            long count = row.getQuantity();
+            total += count;
+            byStatus.merge(row.getStatus(), count, Long::sum);
+            byPriority.merge(row.getPriority(), count, Long::sum);
+        }
+        summary.put("totalTickets", total);
+        summary.put("ticketsByStatus", byStatus);
+        summary.put("ticketsByPriority", byPriority);
         summary.put("storageType", "JPA");
         return summary;
     }

@@ -44,7 +44,9 @@ class PaginationTests {
         mvc.perform(get(API + "?priority=HIGH&page=1&size=2")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].title").value("Ticket 4"))
                 .andExpect(jsonPath("$[1].title").value("Ticket 6"));
-        mvc.perform(get(API + "?page=2147483647&size=100")).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get(API + "?priority=HIGH&page=2147483647&size=100"))
+                .andExpect(header().string("X-Total-Count", "11"))
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test

@@ -78,6 +78,8 @@ public class TicketRestController {
             description = "Filter by status and priority, then sort and page. Default order is ascending ticket ID. "
                     + "Supply page or size to enable pagination. Omit both to return all matches.")
     @ApiResponse(responseCode = "200", description = "Matching tickets, possibly an empty list",
+            headers = @io.swagger.v3.oas.annotations.headers.Header(name = "X-Total-Count",
+                    description = "Filtered count before pagination", schema = @Schema(type = "integer", format = "int64")),
             useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Invalid filter or pagination parameter",
             content = @Content(mediaType = "application/problem+json",
@@ -140,7 +142,7 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<TicketResponse> getTicketById(
-            @Parameter(description = "Ticket ID", example = "1")
+            @Parameter(description = "Ticket ID", example = "1", schema = @Schema(minimum = "1"))
             @PathVariable("id") Long id) {
 
         return ResponseEntity.ok(
@@ -182,9 +184,9 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<TicketResponse> updateTicket(
-            @Parameter(description = "Ticket ID", example = "1")
+            @Parameter(description = "Ticket ID", example = "1", schema = @Schema(minimum = "1"))
             @PathVariable("id") Long id,
-            @Parameter(description = "Version returned by GET. A stale value returns 409.")
+            @Parameter(description = "Version returned by GET. A stale value returns 409.", schema = @Schema(minimum = "0"))
             @RequestParam(name = "version", required = false) Long version,
             @Valid @RequestBody TicketUpdateRequest request) {
 
@@ -195,9 +197,12 @@ public class TicketRestController {
     @Operation(summary = "Apply versioned ticket changes in one transaction",
             description = "Any missing ticket, invalid change or version conflict rolls back the batch.")
     @ApiResponse(responseCode = "200", description = "Updated tickets", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "400", description = "Invalid changes", content = @Content)
-    @ApiResponse(responseCode = "404", description = "Unknown ticket", content = @Content)
-    @ApiResponse(responseCode = "409", description = "Version or status conflict", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Invalid changes", content = @Content(
+            mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Unknown ticket", content = @Content(
+            mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "409", description = "Version or status conflict", content = @Content(
+            mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @PostMapping("/batch")
     public List<TicketResponse> updateBatch(@Valid @RequestBody TicketBatchRequest request) {
         return ticketApiService.updateBatch(request);
@@ -232,7 +237,7 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<CommentResponse> addComment(
-            @Parameter(description = "Ticket ID", example = "1")
+            @Parameter(description = "Ticket ID", example = "1", schema = @Schema(minimum = "1"))
             @PathVariable("id") Long id,
             @Valid @RequestBody CommentCreateRequest request) {
 
@@ -269,7 +274,7 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<List<CommentResponse>> getComments(
-            @Parameter(description = "Ticket ID", example = "1")
+            @Parameter(description = "Ticket ID", example = "1", schema = @Schema(minimum = "1"))
             @PathVariable("id") Long id) {
 
         return ResponseEntity.ok(

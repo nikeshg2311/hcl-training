@@ -88,7 +88,7 @@ class TicketServiceDevTests {
     void initialTicketSummaryCorrect() {
         assertEquals(
             Map.of(
-                "totalTickets", 0,
+                "totalTickets", 0L,
                 "ticketsByStatus", Map.of(),
                 "ticketsByPriority", Map.of(),
                 "storageType", "JPA"
