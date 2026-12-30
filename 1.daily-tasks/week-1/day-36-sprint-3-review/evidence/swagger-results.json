@@ -1,0 +1,297 @@
+[
+  {
+    "operation": "welcome",
+    "method": "GET",
+    "path": "/api/tickets/welcome",
+    "request": null,
+    "status": 200,
+    "response": "Welcome to JFS-27 IT Helpdesk Ticket Service!"
+  },
+  {
+    "operation": "getConfiguration",
+    "method": "GET",
+    "path": "/api/tickets/config",
+    "request": null,
+    "status": 200,
+    "response": {
+      "serviceName": "JFS-27 Ticket Service - Testing",
+      "maxTickets": 10,
+      "slaTargetHours": 1,
+      "notificationsEnabled": false
+    }
+  },
+  {
+    "operation": "createTicket",
+    "method": "POST",
+    "path": "/api/v1/tickets",
+    "request": {
+      "title": "Router",
+      "description": "Offline",
+      "category": "Network",
+      "priority": "HIGH",
+      "createdBy": "Sam"
+    },
+    "status": 201,
+    "response": {
+      "ticketId": 1,
+      "title": "Router",
+      "description": "Offline",
+      "category": "Network",
+      "priority": "HIGH",
+      "status": "OPEN",
+      "createdBy": "Sam",
+      "assignedTo": "",
+      "closedAt": null,
+      "version": 0
+    }
+  },
+  {
+    "operation": "createTicket",
+    "method": "POST",
+    "path": "/api/v1/tickets",
+    "request": {
+      "title": "Switch",
+      "description": "Offline",
+      "category": "Network",
+      "priority": "HIGH",
+      "createdBy": "Sam"
+    },
+    "status": 201,
+    "response": {
+      "ticketId": 2,
+      "title": "Switch",
+      "description": "Offline",
+      "category": "Network",
+      "priority": "HIGH",
+      "status": "OPEN",
+      "createdBy": "Sam",
+      "assignedTo": "",
+      "closedAt": null,
+      "version": 0
+    }
+  },
+  {
+    "operation": "getAllTickets",
+    "method": "GET",
+    "path": "/api/v1/tickets?status=OPEN&priority=HIGH&size=2&sort=id%2Casc",
+    "request": null,
+    "status": 200,
+    "response": [
+      {
+        "ticketId": 1,
+        "title": "Router",
+        "description": "Offline",
+        "category": "Network",
+        "priority": "HIGH",
+        "status": "OPEN",
+        "createdBy": "Sam",
+        "assignedTo": "",
+        "closedAt": null,
+        "version": 0
+      },
+      {
+        "ticketId": 2,
+        "title": "Switch",
+        "description": "Offline",
+        "category": "Network",
+        "priority": "HIGH",
+        "status": "OPEN",
+        "createdBy": "Sam",
+        "assignedTo": "",
+        "closedAt": null,
+        "version": 0
+      }
+    ]
+  },
+  {
+    "operation": "getTicketById",
+    "method": "GET",
+    "path": "/api/v1/tickets/1",
+    "request": null,
+    "status": 200,
+    "response": {
+      "ticketId": 1,
+      "title": "Router",
+      "description": "Offline",
+      "category": "Network",
+      "priority": "HIGH",
+      "status": "OPEN",
+      "createdBy": "Sam",
+      "assignedTo": "",
+      "closedAt": null,
+      "version": 0
+    }
+  },
+  {
+    "operation": "addComment",
+    "method": "POST",
+    "path": "/api/v1/tickets/1/comments",
+    "request": {
+      "author": "Sam",
+      "content": "Power restored"
+    },
+    "status": 201,
+    "response": {
+      "commentId": 1,
+      "ticketId": 1,
+      "author": "Sam",
+      "content": "Power restored",
+      "createdAt": "2026-12-30T09:10:06.570567"
+    }
+  },
+  {
+    "operation": "getComments",
+    "method": "GET",
+    "path": "/api/v1/tickets/1/comments",
+    "request": null,
+    "status": 200,
+    "response": [
+      {
+        "commentId": 1,
+        "ticketId": 1,
+        "author": "Sam",
+        "content": "Power restored",
+        "createdAt": "2026-12-30T09:10:06.570567"
+      }
+    ]
+  },
+  {
+    "operation": "updateTicket",
+    "method": "PATCH",
+    "path": "/api/v1/tickets/1?version=0",
+    "request": {
+      "status": "IN_PROGRESS"
+    },
+    "status": 200,
+    "response": {
+      "ticketId": 1,
+      "title": "Router",
+      "description": "Offline",
+      "category": "Network",
+      "priority": "HIGH",
+      "status": "IN_PROGRESS",
+      "createdBy": "Sam",
+      "assignedTo": "",
+      "closedAt": null,
+      "version": 1
+    }
+  },
+  {
+    "operation": "updateBatch",
+    "method": "POST",
+    "path": "/api/v1/tickets/batch",
+    "request": {
+      "changes": [
+        {
+          "id": 1,
+          "version": 1,
+          "update": {
+            "status": "RESOLVED"
+          }
+        },
+        {
+          "id": 2,
+          "version": 1,
+          "update": {
+            "priority": "LOW"
+          }
+        }
+      ]
+    },
+    "status": 409,
+    "response": {
+      "detail": "Stale ticket version. Reload and retry.",
+      "status": 409,
+      "title": "Conflict",
+      "errors": []
+    }
+  },
+  {
+    "operation": "getTicketById",
+    "method": "GET",
+    "path": "/api/v1/tickets/1",
+    "request": null,
+    "status": 200,
+    "response": {
+      "ticketId": 1,
+      "title": "Router",
+      "description": "Offline",
+      "category": "Network",
+      "priority": "HIGH",
+      "status": "IN_PROGRESS",
+      "createdBy": "Sam",
+      "assignedTo": "",
+      "closedAt": null,
+      "version": 1
+    }
+  },
+  {
+    "operation": "updateBatch",
+    "method": "POST",
+    "path": "/api/v1/tickets/batch",
+    "request": {
+      "changes": [
+        {
+          "id": 1,
+          "version": 1,
+          "update": {
+            "status": "RESOLVED"
+          }
+        },
+        {
+          "id": 2,
+          "version": 0,
+          "update": {
+            "priority": "LOW"
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": [
+      {
+        "ticketId": 1,
+        "title": "Router",
+        "description": "Offline",
+        "category": "Network",
+        "priority": "HIGH",
+        "status": "RESOLVED",
+        "createdBy": "Sam",
+        "assignedTo": "",
+        "closedAt": null,
+        "version": 2
+      },
+      {
+        "ticketId": 2,
+        "title": "Switch",
+        "description": "Offline",
+        "category": "Network",
+        "priority": "LOW",
+        "status": "OPEN",
+        "createdBy": "Sam",
+        "assignedTo": "",
+        "closedAt": null,
+        "version": 1
+      }
+    ]
+  },
+  {
+    "operation": "getTicketSummary",
+    "method": "GET",
+    "path": "/api/tickets/summary",
+    "request": null,
+    "status": 200,
+    "response": {
+      "totalTickets": 2,
+      "ticketsByStatus": {
+        "OPEN": 1,
+        "RESOLVED": 1
+      },
+      "ticketsByPriority": {
+        "LOW": 1,
+        "HIGH": 1
+      },
+      "storageType": "JPA"
+    }
+  }
+]
