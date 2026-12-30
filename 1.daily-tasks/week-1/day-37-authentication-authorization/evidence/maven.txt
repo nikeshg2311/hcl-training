@@ -1,0 +1,31 @@
+Books API
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 50.75 s -- in com.hcl.training.booksapi.BookPersistenceTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.129 s -- in com.hcl.training.booksapi.BooksApiApplicationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.366 s -- in com.hcl.training.booksapi.Day33Tests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.800 s -- in com.hcl.training.booksapi.OpenApiTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.581 s -- in com.hcl.training.booksapi.SecurityTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.567 s -- in com.hcl.training.booksapi.ValidationTests
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-30T09:46:27+05:30
+JFS-27 IT Helpdesk
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.82 s -- in com.hcl.jfs27.auth.SecurityTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 37.50 s -- in com.hcl.jfs27.ticket.Day33Tests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.827 s -- in com.hcl.jfs27.ticket.Day35Tests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.329 s -- in com.hcl.jfs27.ticket.OpenApiTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.906 s -- in com.hcl.jfs27.ticket.PaginationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.173 s -- in com.hcl.jfs27.ticket.TicketPersistenceTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.012 s -- in com.hcl.jfs27.ticket.TicketServiceDevTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.910 s -- in com.hcl.jfs27.ticket.TicketServiceProdTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.151 s -- in com.hcl.jfs27.ticket.ValidationTests
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.49 s -- in com.hcl.jfs27.kb.KnowledgeArticleIntegrationTests
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] JFS-27 IT Helpdesk ................................. SUCCESS [  0.000 s]
+[INFO] JFS-27 Auth Service ................................ SUCCESS [ 50.642 s]
+[INFO] JFS-27 Ticket Service .............................. SUCCESS [01:02 min]
+[INFO] JFS-27 Knowledge Base Service ...................... SUCCESS [ 18.786 s]
+[INFO] JFS-27 Report Service .............................. SUCCESS [  0.307 s]
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-30T09:47:04+05:30

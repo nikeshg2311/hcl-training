@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS helpdesk_account (
+    username VARCHAR(80) PRIMARY KEY,
+    password_hash VARCHAR(100) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('EMPLOYEE', 'AGENT', 'TEAM_LEAD', 'ADMIN')),
+    enabled BOOLEAN NOT NULL DEFAULT TRUE
+);

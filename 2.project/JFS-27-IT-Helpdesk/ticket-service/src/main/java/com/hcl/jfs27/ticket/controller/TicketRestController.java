@@ -60,10 +60,11 @@ public class TicketRestController {
             }
     )
     public ResponseEntity<TicketResponse> createTicket(
-            @Valid @RequestBody TicketCreateRequest request) {
+            @Valid @RequestBody TicketCreateRequest request, java.security.Principal principal) {
 
         TicketResponse response =
-                ticketApiService.createTicket(request);
+                ticketApiService.createTicket(new TicketCreateRequest(request.title(), request.description(),
+                        request.category(), request.priority(), principal.getName()));
 
         URI location = URI.create(
                 "/api/v1/tickets/" + response.ticketId());
@@ -239,10 +240,10 @@ public class TicketRestController {
     public ResponseEntity<CommentResponse> addComment(
             @Parameter(description = "Ticket ID", example = "1", schema = @Schema(minimum = "1"))
             @PathVariable("id") Long id,
-            @Valid @RequestBody CommentCreateRequest request) {
+            @Valid @RequestBody CommentCreateRequest request, java.security.Principal principal) {
 
         CommentResponse response =
-                ticketApiService.addComment(id, request);
+                ticketApiService.addComment(id, new CommentCreateRequest(principal.getName(), request.content()));
 
         return ResponseEntity
                 .status(201)

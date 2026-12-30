@@ -22,6 +22,11 @@ spring:
       include-exception: false
 
 server:
+  servlet:
+    session:
+      cookie:
+        name: TICKETSESSION
+        same-site: strict
   port: 8081
   address: 127.0.0.1
 

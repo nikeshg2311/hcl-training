@@ -19,7 +19,8 @@ class ValidationTests {
 
     @BeforeEach
     void setup(@Autowired WebApplicationContext context) {
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context)
+                .defaultRequest(get("/").principal(() -> "Sam")).build();
     }
 
     @Test

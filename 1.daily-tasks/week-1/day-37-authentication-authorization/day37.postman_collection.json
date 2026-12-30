@@ -1,0 +1,3325 @@
+{
+  "info": {
+    "name": "Day 37 - Books and Helpdesk role checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "anonymous GET /api/v1/books -> 401",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/books",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "bad GET /api/v1/books -> 401",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/books",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "incorrect",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user GET /api/v1/books -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/books",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user GET /api/v1/books/1 -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/books/1",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user GET /api/v1/authors/1/books -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/authors/1/books",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user POST /api/v1/books -> 403",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8080/api/v1/books",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Design\",\"author\":\"Sam\",\"price\":100}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user PUT /api/v1/books/1 -> 403",
+      "request": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:8080/api/v1/books/1",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Design\",\"author\":\"Sam\",\"price\":100}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user PATCH /api/v1/books/1 -> 403",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8080/api/v1/books/1",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user DELETE /api/v1/books/1 -> 403",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:8080/api/v1/books/1",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/v1/books -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/books",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/v1/books/1 -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/books/1",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/v1/authors/1/books -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/v1/authors/1/books",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin POST /api/v1/books -> 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8080/api/v1/books",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Design\",\"author\":\"Sam\",\"price\":100}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\", () => { pm.collectionVariables.set(\"id\",pm.response.json().id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin PUT /api/v1/books/{{id}} -> 200",
+      "request": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:8080/api/v1/books/{{id}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Design\",\"author\":\"Sam\",\"price\":100}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin PATCH /api/v1/books/{{id}} -> 200",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8080/api/v1/books/{{id}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\":50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin DELETE /api/v1/books/{{id}} -> 204",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:8080/api/v1/books/{{id}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin POST /api/v1/books -> 403 without token",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8080/api/v1/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Design\",\"author\":\"Sam\",\"price\":100}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user POST /api/v1/books/borrow -> 403",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8080/api/v1/books/borrow",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"borrower\":\"admin\",\"books\":[{\"id\":1,\"version\":0}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user POST /api/v1/books/borrow -> 200",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8080/api/v1/books/borrow",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"borrower\":\"user\",\"books\":[{\"id\":1,\"version\":0}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_USER_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"bookCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin POST /api/v1/books/borrow -> 200",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8080/api/v1/books/borrow",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{bookCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"borrower\":\"admin\",\"books\":[{\"id\":2,\"version\":0}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/auth/me -> 401",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "bad GET /api/auth/me -> 401",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "incorrect",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/v1/tickets -> 401",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "bad GET /api/v1/tickets -> 401",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "user",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "incorrect",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee GET /api/auth/me -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json()).to.eql({username:\"employee\",role:\"EMPLOYEE\"}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee GET /api/tickets/welcome -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/welcome",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee GET /api/tickets/config -> 403",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/config",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee GET /api/tickets/summary -> 403",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/summary",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee POST /api/v1/tickets -> 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Router\",\"description\":\"Offline\",\"category\":\"Network\",\"priority\":\"HIGH\",\"createdBy\":\"spoof\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json().createdBy).to.eql(\"employee\"); pm.collectionVariables.set(\"tid\",pm.response.json().ticketId); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee GET /api/v1/tickets -> 403",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee GET /api/v1/tickets/{{tid}} -> 403",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee GET /api/v1/tickets/{{tid}}/comments -> 403",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}/comments",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee POST /api/v1/tickets/{{tid}}/comments -> 403",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}/comments",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"author\":\"spoof\",\"content\":\"Checked\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee PATCH /api/v1/tickets/{{tid}} -> 403",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"IN_PROGRESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "employee POST /api/v1/tickets/batch -> 403",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/batch",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"changes\":[{\"id\":\"{{tid}}\",\"version\":1,\"update\":{\"priority\":\"LOW\"}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "employee",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_EMPLOYEE_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent GET /api/auth/me -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json()).to.eql({username:\"agent\",role:\"AGENT\"}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent GET /api/tickets/welcome -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/welcome",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent GET /api/tickets/config -> 403",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/config",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent GET /api/tickets/summary -> 403",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/summary",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent POST /api/v1/tickets -> 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Router\",\"description\":\"Offline\",\"category\":\"Network\",\"priority\":\"HIGH\",\"createdBy\":\"spoof\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json().createdBy).to.eql(\"agent\"); pm.collectionVariables.set(\"tid\",pm.response.json().ticketId); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent GET /api/v1/tickets -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent GET /api/v1/tickets/{{tid}} -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent GET /api/v1/tickets/{{tid}}/comments -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}/comments",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent POST /api/v1/tickets/{{tid}}/comments -> 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}/comments",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"author\":\"spoof\",\"content\":\"Checked\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json().author).to.eql(\"agent\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent PATCH /api/v1/tickets/{{tid}} -> 200",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"IN_PROGRESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent POST /api/v1/tickets/batch -> 403",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/batch",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"changes\":[{\"id\":\"{{tid}}\",\"version\":1,\"update\":{\"priority\":\"LOW\"}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_AGENT_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead GET /api/auth/me -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json()).to.eql({username:\"team_lead\",role:\"TEAM_LEAD\"}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead GET /api/tickets/welcome -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/welcome",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead GET /api/tickets/config -> 403",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/config",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"JSON denial\", () => pm.expect(pm.response.json().status).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead GET /api/tickets/summary -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/summary",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead POST /api/v1/tickets -> 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Router\",\"description\":\"Offline\",\"category\":\"Network\",\"priority\":\"HIGH\",\"createdBy\":\"spoof\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json().createdBy).to.eql(\"team_lead\"); pm.collectionVariables.set(\"tid\",pm.response.json().ticketId); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead GET /api/v1/tickets -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead GET /api/v1/tickets/{{tid}} -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead GET /api/v1/tickets/{{tid}}/comments -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}/comments",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead POST /api/v1/tickets/{{tid}}/comments -> 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}/comments",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"author\":\"spoof\",\"content\":\"Checked\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json().author).to.eql(\"team_lead\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead PATCH /api/v1/tickets/{{tid}} -> 200",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"IN_PROGRESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "team_lead POST /api/v1/tickets/batch -> 200",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/batch",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"changes\":[{\"id\":\"{{tid}}\",\"version\":1,\"update\":{\"priority\":\"LOW\"}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "team_lead",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_TEAM_LEAD_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/auth/me -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8082/api/auth/me",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json()).to.eql({username:\"admin\",role:\"ADMIN\"}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/tickets/welcome -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/welcome",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/tickets/config -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/config",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/tickets/summary -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/tickets/summary",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin POST /api/v1/tickets -> 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Router\",\"description\":\"Offline\",\"category\":\"Network\",\"priority\":\"HIGH\",\"createdBy\":\"spoof\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json().createdBy).to.eql(\"admin\"); pm.collectionVariables.set(\"tid\",pm.response.json().ticketId); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/v1/tickets -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/v1/tickets/{{tid}} -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin GET /api/v1/tickets/{{tid}}/comments -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}/comments",
+        "header": [],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin POST /api/v1/tickets/{{tid}}/comments -> 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}/comments",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"author\":\"spoof\",\"content\":\"Checked\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response data\", () => { pm.expect(pm.response.json().author).to.eql(\"admin\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin PATCH /api/v1/tickets/{{tid}} -> 200",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"IN_PROGRESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anonymous GET /api/csrf -> 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8081/api/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSRF token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty); pm.collectionVariables.set(\"ticketCsrf\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin POST /api/v1/tickets/batch -> 200",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8081/api/v1/tickets/batch",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{ticketCsrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"changes\":[{\"id\":\"{{tid}}\",\"version\":1,\"update\":{\"priority\":\"LOW\"}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{DAY37_ADMIN_PASSWORD}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
