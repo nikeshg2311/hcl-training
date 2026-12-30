@@ -86,7 +86,9 @@ public class TicketApiService {
                 ? null : validatePriority(priority);
 
         if (paging.isPaged() && paging.getOffset() > Integer.MAX_VALUE) {
-            return Page.empty(paging);
+            // JPA cannot represent this offset, but clients still need the filtered total.
+            return new org.springframework.data.domain.PageImpl<>(List.of(), paging,
+                    tickets.countMatches(statusFilter, priorityFilter));
         }
         return tickets.search(statusFilter, priorityFilter, paging).map(this::toResponse);
     }
@@ -112,6 +114,9 @@ public class TicketApiService {
     }
 
     public TicketResponse updateTicket(Long id, TicketUpdateRequest request, Long expectedVersion) {
+        if (expectedVersion != null && expectedVersion < 0) {
+            throw badRequest("Version must be non-negative");
+        }
         TicketRecord ticket = findTicket(id);
         if (expectedVersion != null && ticket.getVersion() != expectedVersion) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Stale ticket version. Reload and retry.");
@@ -177,6 +182,9 @@ public class TicketApiService {
     }
 
     private TicketRecord findTicket(Long id) {
+        if (id == null || id <= 0) {
+            throw badRequest("Ticket ID must be positive");
+        }
         return tickets.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
