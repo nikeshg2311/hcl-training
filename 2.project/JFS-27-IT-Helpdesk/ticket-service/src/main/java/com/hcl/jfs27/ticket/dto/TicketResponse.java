@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
 @Schema(description = "Ticket Response", example = """
-        {"ticketId":1,"title":"VPN unavailable","description":"Cannot connect","category":"Network","priority":"HIGH","createdBy":"Sam","status":"OPEN","assignedTo":"","closedAt":null}
+        {"ticketId":1,"title":"VPN unavailable","description":"Cannot connect","category":"Network","priority":"HIGH","createdBy":"Sam","status":"OPEN","assignedTo":"","closedAt":null,"version":0}
         """)
 public record TicketResponse(
         Long ticketId,
